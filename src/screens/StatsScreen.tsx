@@ -2,8 +2,8 @@
  * Stats Screen
  */
 
-import React, { useState, useMemo } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Dimensions, StyleSheet, Platform } from 'react-native';
+import React, { useState, useMemo, useEffect } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Dimensions, StyleSheet, Platform, Modal } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BarChart, PieChart } from 'react-native-chart-kit';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -140,6 +140,238 @@ const StatsScreen: React.FC = () => {
 
   const formatDateDisplay = (date: Date): string => {
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  };
+
+  // Month names
+  const monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+
+  // Generate years list (from 2020 to current year)
+  const generateYears = (): number[] => {
+    const currentYear = now.getFullYear();
+    const years: number[] = [];
+    for (let year = 2020; year <= currentYear; year++) {
+      years.push(year);
+    }
+    return years.reverse(); // Most recent first
+  };
+
+  // Custom Month/Year Picker Component
+  const MonthYearPicker: React.FC<{ visible: boolean; onClose: () => void; onSelect: (month: number, year: number) => void; currentDate: Date }> = ({
+    visible,
+    onClose,
+    onSelect,
+    currentDate,
+  }) => {
+    const [selectedMonth, setSelectedMonth] = useState(currentDate.getMonth());
+    const [selectedYear, setSelectedYear] = useState(currentDate.getFullYear());
+    const years = generateYears();
+
+    // Reset to current date when modal opens
+    useEffect(() => {
+      if (visible) {
+        setSelectedMonth(currentDate.getMonth());
+        setSelectedYear(currentDate.getFullYear());
+      }
+    }, [visible, currentDate]);
+
+    const handleConfirm = () => {
+      onSelect(selectedMonth, selectedYear);
+      onClose();
+    };
+
+    if (!visible) return null;
+
+    return (
+      <Modal
+        visible={visible}
+        transparent
+        animationType="slide"
+        onRequestClose={onClose}
+      >
+        <View style={{
+          flex: 1,
+          justifyContent: 'flex-end',
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        }}>
+          <View style={{
+            backgroundColor: COLORS.surface,
+            borderTopLeftRadius: 20,
+            borderTopRightRadius: 20,
+            padding: SPACING.lg,
+            maxHeight: '70%',
+          }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: SPACING.md }}>
+              <Text style={[globalStyles.title, { fontSize: 18 }]}>Select Month & Year</Text>
+              <TouchableOpacity onPress={onClose}>
+                <Icon name="close" size={24} color={COLORS.text} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={{ flexDirection: 'row', gap: SPACING.md }}>
+              {/* Month Picker */}
+              <View style={{ flex: 1 }}>
+                <Text style={[globalStyles.label, { marginBottom: SPACING.sm }]}>Month</Text>
+                <ScrollView style={{ maxHeight: 200 }}>
+                  {monthNames.map((month, index) => (
+                    <TouchableOpacity
+                      key={index}
+                      style={{
+                        padding: SPACING.md,
+                        backgroundColor: selectedMonth === index ? COLORS.primary + '20' : 'transparent',
+                        borderRadius: 8,
+                        marginBottom: SPACING.xs,
+                      }}
+                      onPress={() => setSelectedMonth(index)}
+                    >
+                      <Text style={[
+                        globalStyles.text,
+                        { fontWeight: selectedMonth === index ? '600' : '400', color: selectedMonth === index ? COLORS.primary : COLORS.text }
+                      ]}>
+                        {month}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
+
+              {/* Year Picker */}
+              <View style={{ flex: 1 }}>
+                <Text style={[globalStyles.label, { marginBottom: SPACING.sm }]}>Year</Text>
+                <ScrollView style={{ maxHeight: 200 }}>
+                  {years.map((year) => (
+                    <TouchableOpacity
+                      key={year}
+                      style={{
+                        padding: SPACING.md,
+                        backgroundColor: selectedYear === year ? COLORS.primary + '20' : 'transparent',
+                        borderRadius: 8,
+                        marginBottom: SPACING.xs,
+                      }}
+                      onPress={() => setSelectedYear(year)}
+                    >
+                      <Text style={[
+                        globalStyles.text,
+                        { fontWeight: selectedYear === year ? '600' : '400', color: selectedYear === year ? COLORS.primary : COLORS.text }
+                      ]}>
+                        {year}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
+            </View>
+
+            <View style={{ flexDirection: 'row', gap: SPACING.md, marginTop: SPACING.md }}>
+              <Button
+                title="Cancel"
+                onPress={onClose}
+                variant="outline"
+                style={{ flex: 1 }}
+              />
+              <Button
+                title="Confirm"
+                onPress={handleConfirm}
+                style={{ flex: 1 }}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
+    );
+  };
+
+  // Custom Year Picker Component
+  const YearPicker: React.FC<{ visible: boolean; onClose: () => void; onSelect: (year: number) => void; currentDate: Date }> = ({
+    visible,
+    onClose,
+    onSelect,
+    currentDate,
+  }) => {
+    const [selectedYear, setSelectedYear] = useState(currentDate.getFullYear());
+    const years = generateYears();
+
+    // Reset to current date when modal opens
+    useEffect(() => {
+      if (visible) {
+        setSelectedYear(currentDate.getFullYear());
+      }
+    }, [visible, currentDate]);
+
+    const handleConfirm = () => {
+      onSelect(selectedYear);
+      onClose();
+    };
+
+    if (!visible) return null;
+
+    return (
+      <Modal
+        visible={visible}
+        transparent
+        animationType="slide"
+        onRequestClose={onClose}
+      >
+        <View style={{
+          flex: 1,
+          justifyContent: 'flex-end',
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        }}>
+          <View style={{
+            backgroundColor: COLORS.surface,
+            borderTopLeftRadius: 20,
+            borderTopRightRadius: 20,
+            padding: SPACING.lg,
+            maxHeight: '60%',
+          }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: SPACING.md }}>
+              <Text style={[globalStyles.title, { fontSize: 18 }]}>Select Year</Text>
+              <TouchableOpacity onPress={onClose}>
+                <Icon name="close" size={24} color={COLORS.text} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={{ maxHeight: 300 }}>
+              {years.map((year) => (
+                <TouchableOpacity
+                  key={year}
+                  style={{
+                    padding: SPACING.md,
+                    backgroundColor: selectedYear === year ? COLORS.primary + '20' : 'transparent',
+                    borderRadius: 8,
+                    marginBottom: SPACING.xs,
+                  }}
+                  onPress={() => setSelectedYear(year)}
+                >
+                  <Text style={[
+                    globalStyles.text,
+                    { fontWeight: selectedYear === year ? '600' : '400', color: selectedYear === year ? COLORS.primary : COLORS.text }
+                  ]}>
+                    {year}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+
+            <View style={{ flexDirection: 'row', gap: SPACING.md, marginTop: SPACING.md }}>
+              <Button
+                title="Cancel"
+                onPress={onClose}
+                variant="outline"
+                style={{ flex: 1 }}
+              />
+              <Button
+                title="Confirm"
+                onPress={handleConfirm}
+                style={{ flex: 1 }}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
+    );
   };
 
   // Extended color palette for unique category colors
@@ -385,25 +617,14 @@ const StatsScreen: React.FC = () => {
               </View>
               <Icon name="calendar-today" size={20} color={COLORS.primary} />
             </TouchableOpacity>
-            {showMonthPicker && (
-              <DateTimePicker
-                value={selectedMonth}
-                mode="date"
-                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                onChange={(event, date) => {
-                  if (Platform.OS === 'android') {
-                    setShowMonthPicker(false);
-                  }
-                  if (event.type === 'set' && date) {
-                    setSelectedMonth(new Date(date.getFullYear(), date.getMonth(), 1));
-                  }
-                  if (Platform.OS === 'ios' && event.type === 'dismissed') {
-                    setShowMonthPicker(false);
-                  }
-                }}
-                maximumDate={now}
-              />
-            )}
+            <MonthYearPicker
+              visible={showMonthPicker}
+              onClose={() => setShowMonthPicker(false)}
+              onSelect={(month, year) => {
+                setSelectedMonth(new Date(year, month, 1));
+              }}
+              currentDate={selectedMonth}
+            />
           </View>
         )}
 
@@ -432,25 +653,14 @@ const StatsScreen: React.FC = () => {
               </View>
               <Icon name="calendar-today" size={20} color={COLORS.primary} />
             </TouchableOpacity>
-            {showYearPicker && (
-              <DateTimePicker
-                value={selectedYear}
-                mode="date"
-                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                onChange={(event, date) => {
-                  if (Platform.OS === 'android') {
-                    setShowYearPicker(false);
-                  }
-                  if (event.type === 'set' && date) {
-                    setSelectedYear(new Date(date.getFullYear(), 0, 1));
-                  }
-                  if (Platform.OS === 'ios' && event.type === 'dismissed') {
-                    setShowYearPicker(false);
-                  }
-                }}
-                maximumDate={now}
-              />
-            )}
+            <YearPicker
+              visible={showYearPicker}
+              onClose={() => setShowYearPicker(false)}
+              onSelect={(year) => {
+                setSelectedYear(new Date(year, 0, 1));
+              }}
+              currentDate={selectedYear}
+            />
           </View>
         )}
 
