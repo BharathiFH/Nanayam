@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Primary Color -->
+    <color name="primary">#3820b4</color>
+    
+    <!-- App Secondary Color -->
+    <color name="secondary">#ff9f1e</color>
+</resources>
+

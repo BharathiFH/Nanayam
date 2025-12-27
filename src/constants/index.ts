@@ -3,8 +3,8 @@
  */
 
 export const COLORS = {
-  primary: '#4CAF50',
-  secondary: '#2196F3',
+  primary: '#3820b4',
+  secondary: '#ff9f1e',
   error: '#F44336',
   warning: '#FF9800',
   info: '#2196F3',
