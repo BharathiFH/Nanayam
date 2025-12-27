@@ -28,6 +28,7 @@ export interface NavigationParams {
   MainTabs: undefined;
   Dashboard: undefined;
   TransactionsList: undefined;
+  TransactionDetail: { transaction: Transaction };
   AddEditTransaction: { transaction?: Transaction } | undefined;
   Settings: undefined;
   CurrencySettings: undefined;

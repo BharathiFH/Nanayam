@@ -10,6 +10,7 @@ import { COLORS, STRINGS } from '../constants';
 
 // Screens
 import TransactionsListScreen from '../screens/TransactionsListScreen';
+import TransactionDetailScreen from '../screens/TransactionDetailScreen';
 import StatsScreen from '../screens/StatsScreen';
 import AccountScreen from '../screens/AccountScreen';
 import SettingsScreen from '../screens/SettingsScreen';
@@ -26,7 +27,7 @@ import type { RootStackParamList } from '../types';
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-// Transactions Stack (includes TransactionsList and AddEditTransaction)
+// Transactions Stack (includes TransactionsList, TransactionDetail, and AddEditTransaction)
 const TransactionsStack = () => {
   return (
     <Stack.Navigator>
@@ -34,6 +35,11 @@ const TransactionsStack = () => {
         name="TransactionsList"
         component={TransactionsListScreen}
         options={{ headerShown: true, title: STRINGS.TRANSACTIONS }}
+      />
+      <Stack.Screen
+        name="TransactionDetail"
+        component={TransactionDetailScreen}
+        options={{ headerShown: true, title: 'Transaction Details' }}
       />
       <Stack.Screen
         name="AddEditTransaction"
