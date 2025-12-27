@@ -33,6 +33,7 @@ export interface NavigationParams {
   Stats: undefined;
   Account: undefined;
   Login: undefined;
+  [key: string]: any;
 }
 
 export type RootStackParamList = NavigationParams;

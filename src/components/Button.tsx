@@ -1,8 +1,8 @@
 /**
- * Reusable Button component
+ * Reusable Button component with debouncing
  */
 
-import React from 'react';
+import React, { useRef, useCallback } from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, ViewStyle, TextStyle } from 'react-native';
 import { COLORS, SPACING, BORDER_RADIUS, FONT_SIZES } from '../constants';
 
@@ -14,6 +14,7 @@ interface ButtonProps {
   loading?: boolean;
   style?: ViewStyle;
   textStyle?: TextStyle;
+  debounceMs?: number;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -24,7 +25,39 @@ export const Button: React.FC<ButtonProps> = ({
   loading = false,
   style,
   textStyle,
+  debounceMs = 300,
 }) => {
+  const lastPressTime = useRef<number>(0);
+  const isProcessing = useRef<boolean>(false);
+
+  const handlePress = useCallback(() => {
+    const now = Date.now();
+    
+    // Prevent multiple rapid presses
+    if (isProcessing.current || disabled || loading) {
+      return;
+    }
+
+    // Debounce check
+    if (now - lastPressTime.current < debounceMs) {
+      return;
+    }
+
+    lastPressTime.current = now;
+    isProcessing.current = true;
+
+    try {
+      onPress();
+    } catch (error) {
+      console.log('Button press error:', error);
+    } finally {
+      // Reset processing flag after debounce period
+      setTimeout(() => {
+        isProcessing.current = false;
+      }, debounceMs);
+    }
+  }, [onPress, disabled, loading, debounceMs]);
+
   const getButtonStyle = (): ViewStyle => {
     const baseStyle: ViewStyle = {
       paddingVertical: SPACING.md,
@@ -35,7 +68,7 @@ export const Button: React.FC<ButtonProps> = ({
       minHeight: 48,
     };
 
-    if (disabled || loading) {
+    if (disabled || loading || isProcessing.current) {
       return {
         ...baseStyle,
         backgroundColor: COLORS.border,
@@ -78,8 +111,8 @@ export const Button: React.FC<ButtonProps> = ({
   return (
     <TouchableOpacity
       style={[getButtonStyle(), style]}
-      onPress={onPress}
-      disabled={disabled || loading}
+      onPress={handlePress}
+      disabled={disabled || loading || isProcessing.current}
       activeOpacity={0.7}
     >
       {loading ? (

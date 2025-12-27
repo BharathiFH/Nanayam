@@ -23,63 +23,115 @@ const TransactionsListScreen: React.FC = () => {
   const { transactions, loading, error } = useTransactions();
 
   const handleDelete = (id: string) => {
-    Alert.alert(
-      t('transactions.delete'),
-      t('transactions.deleteConfirmation'),
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-        {
-          text: 'OK',
-          onPress: async () => {
-            try {
-              await deleteTransaction(id);
-            } catch (error) {
-              Alert.alert('Error', 'Failed to delete transaction');
-            }
+    if (!id || typeof id !== 'string' || id.trim() === '') {
+      console.log('Invalid transaction ID for deletion');
+      return;
+    }
+
+    try {
+      Alert.alert(
+        t('transactions.delete') || 'Delete',
+        t('transactions.deleteConfirmation') || 'Are you sure you want to delete this transaction?',
+        [
+          {
+            text: 'Cancel',
+            style: 'cancel',
           },
-        },
-      ],
-      { cancelable: false }
-    );
+          {
+            text: 'OK',
+            onPress: async () => {
+              try {
+                await deleteTransaction(id);
+              } catch (error) {
+                console.log('Delete transaction error:', error);
+                const errorMessage = error instanceof Error ? error.message : 'Failed to delete transaction';
+                try {
+                  Alert.alert('Error', errorMessage);
+                } catch (alertError) {
+                  console.log('Error showing delete alert:', alertError);
+                }
+              }
+            },
+          },
+        ],
+        { cancelable: false }
+      );
+    } catch (error) {
+      console.log('Error showing delete confirmation:', error);
+    }
   };
 
-  const renderItem = ({ item }: { item: Transaction }) => (
-    <Card style={styles.transactionCard}>
-      <View style={styles.transactionHeader}>
-        <View style={styles.transactionInfo}>
-          <Text style={styles.category}>{item.category}</Text>
-          <Text style={styles.note}>{item.note || 'No note'}</Text>
-          <Text style={styles.date}>{formatDate(item.date)}</Text>
-        </View>
-        <Text
-          style={[
-            styles.amount,
-            item.type === 'income' ? styles.incomeAmount : styles.expenseAmount,
-          ]}
-        >
-          {item.type === 'income' ? '+' : '-'}
-          {formatCurrency(item.amount)}
-        </Text>
-      </View>
-      <View style={styles.actions}>
-        <Button
-          title={t('transactions.editTransaction')}
-          onPress={() => navigation.navigate('AddEditTransaction', { transaction: item })}
-          variant="outline"
-          style={styles.actionButton}
-        />
-        <Button
-          title={t('transactions.delete')}
-          onPress={() => item.id && handleDelete(item.id)}
-          variant="danger"
-          style={styles.actionButton}
-        />
-      </View>
-    </Card>
-  );
+  const renderItem = ({ item }: { item: Transaction }) => {
+    try {
+      const safeCategory = item?.category && typeof item.category === 'string' 
+        ? item.category 
+        : 'Uncategorized';
+      const safeNote = item?.note && typeof item.note === 'string' 
+        ? item.note 
+        : 'No note';
+      const safeAmount = typeof item?.amount === 'number' && !isNaN(item.amount) 
+        ? item.amount 
+        : 0;
+      const safeType = item?.type === 'income' || item?.type === 'expense' 
+        ? item.type 
+        : 'expense';
+      const safeId = item?.id && typeof item.id === 'string' 
+        ? item.id 
+        : null;
+
+      return (
+        <Card style={styles.transactionCard}>
+          <View style={styles.transactionHeader}>
+            <View style={styles.transactionInfo}>
+              <Text style={styles.category}>{safeCategory}</Text>
+              <Text style={styles.note}>{safeNote}</Text>
+              <Text style={styles.date}>
+                {item?.date ? formatDate(item.date) : 'Invalid Date'}
+              </Text>
+            </View>
+            <Text
+              style={[
+                styles.amount,
+                safeType === 'income' ? styles.incomeAmount : styles.expenseAmount,
+              ]}
+            >
+              {safeType === 'income' ? '+' : '-'}
+              {formatCurrency(safeAmount)}
+            </Text>
+          </View>
+          <View style={styles.actions}>
+            <Button
+              title={t('transactions.editTransaction') || 'Edit'}
+              onPress={() => {
+                try {
+                  if (navigation && navigation.navigate) {
+                    navigation.navigate('AddEditTransaction', { transaction: item });
+                  }
+                } catch (error) {
+                  console.log('Navigation error:', error);
+                }
+              }}
+              variant="outline"
+              style={styles.actionButton}
+            />
+            <Button
+              title={t('transactions.delete') || 'Delete'}
+              onPress={() => {
+                if (safeId) {
+                  handleDelete(safeId);
+                }
+              }}
+              variant="danger"
+              style={styles.actionButton}
+            />
+          </View>
+        </Card>
+      );
+    } catch (error) {
+      console.log('Error rendering transaction item:', error);
+      return null;
+    }
+  };
 
   if (loading) {
     return <LoadingSpinner />;
@@ -98,8 +150,16 @@ const TransactionsListScreen: React.FC = () => {
       <View style={styles.centerContainer}>
         <Text style={styles.emptyText}>No transactions yet</Text>
         <Button
-          title={t('transactions.addTransaction')}
-          onPress={() => navigation.navigate('AddEditTransaction', { transaction: undefined })}
+          title={t('transactions.addTransaction') || 'Add Transaction'}
+          onPress={() => {
+            try {
+              if (navigation && navigation.navigate) {
+                navigation.navigate('AddEditTransaction', { transaction: undefined });
+              }
+            } catch (error) {
+              console.log('Navigation error:', error);
+            }
+          }}
           style={styles.addButton}
         />
       </View>
@@ -116,7 +176,15 @@ const TransactionsListScreen: React.FC = () => {
       />
       <TouchableOpacity
         style={styles.fab}
-        onPress={() => navigation.navigate('AddEditTransaction', { transaction: undefined })}
+        onPress={() => {
+          try {
+            if (navigation && navigation.navigate) {
+              navigation.navigate('AddEditTransaction', { transaction: undefined });
+            }
+          } catch (error) {
+            console.log('Navigation error:', error);
+          }
+        }}
         activeOpacity={0.8}
       >
         <Icon name="add" size={28} color="#FFFFFF" />

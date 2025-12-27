@@ -36,7 +36,7 @@ try {
   console.log('✅ Firestore initialized');
   console.log('✅ Firestore FieldValue available');
 } catch (error) {
-  console.warn('Firebase initialization warning:', error);
+  console.log('Firebase initialization warning:', error);
   
   // Create fallback objects to prevent crashes
   const fallbackFieldValue = { serverTimestamp: () => ({}) };
@@ -80,7 +80,7 @@ export const GoogleAuthProvider = FirebaseGoogleAuthProvider;
 
 // Verify GoogleAuthProvider is available
 if (!GoogleAuthProvider) {
-  console.error('❌ GoogleAuthProvider is not available. Check Firebase Auth installation.');
+  console.log('❌ GoogleAuthProvider is not available. Check Firebase Auth installation.');
 } else {
   console.log('✅ GoogleAuthProvider is available');
 }
@@ -94,7 +94,7 @@ try {
   console.log('✅ Google Sign-In configured successfully');
   console.log('📱 Web Client ID:', GOOGLE_WEB_CLIENT_ID);
 } catch (error) {
-  console.error('❌ Google Sign-In configuration error:', error);
+  console.log('❌ Google Sign-In configuration error:', error);
 }
 
 // Ensure we always export valid instances (never null)

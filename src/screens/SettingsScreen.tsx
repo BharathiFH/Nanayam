@@ -23,17 +23,48 @@ const SettingsScreen: React.FC = () => {
   const { user } = useAuth();
 
   const changeLanguage = (lng: string) => {
-    i18next.changeLanguage(lng);
-    Alert.alert('Language Changed', `Language has been changed to ${lng === 'en' ? 'English' : lng === 'ta' ? 'Tamil' : 'Hindi'}`);
+    try {
+      if (!lng || typeof lng !== 'string') {
+        console.log('Invalid language code');
+        return;
+      }
+
+      i18next.changeLanguage(lng);
+      const languageName = lng === 'en' ? 'English' : lng === 'ta' ? 'Tamil' : lng === 'hi' ? 'Hindi' : lng;
+      try {
+        Alert.alert('Language Changed', `Language has been changed to ${languageName}`);
+      } catch (alertError) {
+        console.log('Error showing language change alert:', alertError);
+      }
+    } catch (error) {
+      console.log('Error changing language:', error);
+    }
   };
 
   const handleExport = async (format: 'xlsx' | 'csv') => {
     try {
+      if (!format || !['xlsx', 'csv'].includes(format)) {
+        throw new Error('Invalid export format');
+      }
+
       const path = await exportTransactions(format);
-      Alert.alert('Export Successful', `File saved to ${path}`);
+      if (!path || typeof path !== 'string') {
+        throw new Error('Invalid file path returned');
+      }
+
+      try {
+        Alert.alert('Export Successful', `File saved to ${path}`);
+      } catch (alertError) {
+        console.log('Error showing export success alert:', alertError);
+      }
     } catch (error: unknown) {
+      console.log('Export error:', error);
       const errorMessage = error instanceof Error ? error.message : 'An error occurred during export.';
-      Alert.alert('Export Failed', errorMessage);
+      try {
+        Alert.alert('Export Failed', errorMessage);
+      } catch (alertError) {
+        console.log('Error showing export error alert:', alertError);
+      }
     }
   };
 
@@ -41,42 +72,64 @@ const SettingsScreen: React.FC = () => {
     try {
       // Export to Excel first
       const path = await exportTransactions('xlsx');
+      if (!path || typeof path !== 'string') {
+        throw new Error('Invalid file path returned');
+      }
+
       // In a full implementation, you would upload this file to Google Drive
       // For now, we'll show a message that the feature is coming soon
-      Alert.alert(
-        'Backup to Google Drive',
-        'File exported successfully. Google Drive upload feature will be available soon.',
-        [{ text: 'OK' }]
-      );
+      try {
+        Alert.alert(
+          'Backup to Google Drive',
+          'File exported successfully. Google Drive upload feature will be available soon.',
+          [{ text: 'OK' }]
+        );
+      } catch (alertError) {
+        console.log('Error showing backup alert:', alertError);
+      }
     } catch (error: unknown) {
+      console.log('Backup error:', error);
       const errorMessage = error instanceof Error ? error.message : 'An error occurred during backup.';
-      Alert.alert('Backup Failed', errorMessage);
+      try {
+        Alert.alert('Backup Failed', errorMessage);
+      } catch (alertError) {
+        console.log('Error showing backup error alert:', alertError);
+      }
     }
   };
 
   const handleLogout = async () => {
-    Alert.alert(
-      t('settings.logout'),
-      'Are you sure you want to logout?',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-        {
-          text: 'Logout',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await signOut();
-            } catch (error) {
-              console.error('Logout error:', error);
-              Alert.alert('Error', 'Failed to sign out');
-            }
+    try {
+      Alert.alert(
+        t('settings.logout') || 'Logout',
+        'Are you sure you want to logout?',
+        [
+          {
+            text: 'Cancel',
+            style: 'cancel',
           },
-        },
-      ]
-    );
+          {
+            text: 'Logout',
+            style: 'destructive',
+            onPress: async () => {
+              try {
+                await signOut();
+              } catch (error) {
+                console.log('Logout error:', error);
+                const errorMessage = error instanceof Error ? error.message : 'Failed to sign out';
+                try {
+                  Alert.alert('Error', errorMessage);
+                } catch (alertError) {
+                  console.log('Error showing logout error alert:', alertError);
+                }
+              }
+            },
+          },
+        ]
+      );
+    } catch (error) {
+      console.log('Error showing logout confirmation:', error);
+    }
   };
 
   return (

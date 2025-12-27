@@ -11,21 +11,59 @@ export const useAuth = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((firebaseUser) => {
-      if (firebaseUser) {
-        setUser({
-          uid: firebaseUser.uid,
-          name: firebaseUser.displayName,
-          email: firebaseUser.email,
-          photoURL: firebaseUser.photoURL,
-        });
-      } else {
-        setUser(null);
-      }
-      setLoading(false);
-    });
+    let unsubscribe: (() => void) | null = null;
+    let isMounted = true;
 
-    return unsubscribe;
+    try {
+      unsubscribe = auth.onAuthStateChanged(
+        (firebaseUser: any) => {
+          if (!isMounted) return;
+
+          try {
+            if (firebaseUser) {
+              setUser({
+                uid: firebaseUser.uid || '',
+                name: firebaseUser.displayName || null,
+                email: firebaseUser.email || null,
+                photoURL: firebaseUser.photoURL || null,
+              });
+            } else {
+              setUser(null);
+            }
+          } catch (error) {
+            console.log('Error processing auth state:', error);
+            setUser(null);
+          } finally {
+            if (isMounted) {
+              setLoading(false);
+            }
+          }
+        },
+        (error: any) => {
+          if (isMounted) {
+            console.log('Auth state change error:', error);
+            setUser(null);
+            setLoading(false);
+          }
+        }
+      );
+    } catch (error) {
+      console.log('Error setting up auth listener:', error);
+      if (isMounted) {
+        setLoading(false);
+      }
+    }
+
+    return () => {
+      isMounted = false;
+      if (unsubscribe) {
+        try {
+          unsubscribe();
+        } catch (error) {
+          console.log('Error unsubscribing from auth:', error);
+        }
+      }
+    };
   }, []);
 
   return { user, loading };

@@ -29,14 +29,14 @@ export const useTransactions = () => {
         .where('userId', '==', auth.currentUser.uid)
         .orderBy('date', 'desc')
         .onSnapshot(
-          (snapshot) => {
+          (snapshot: any) => {
             if (!snapshot || !snapshot.docs) {
               setTransactions([]);
               setLoading(false);
               return;
             }
             
-            const transactionsData = snapshot.docs.map((doc) => ({
+            const transactionsData = snapshot.docs.map((doc: any) => ({
               id: doc.id,
               ...doc.data(),
             })) as Transaction[];
@@ -54,15 +54,22 @@ export const useTransactions = () => {
             hasIndexError = false;
           },
           (err: any) => {
-            if (
-              err?.code === 'firestore/failed-precondition' &&
-              err?.message?.includes('index') &&
-              !hasIndexError
-            ) {
-              hasIndexError = true;
-              tryQueryWithoutOrderBy();
-            } else {
-              setError(err);
+            try {
+              if (
+                err?.code === 'firestore/failed-precondition' &&
+                err?.message?.includes('index') &&
+                !hasIndexError
+              ) {
+                hasIndexError = true;
+                tryQueryWithoutOrderBy();
+              } else {
+                console.log('Firestore query error:', err);
+                setError(err instanceof Error ? err : new Error(String(err)));
+                setLoading(false);
+              }
+            } catch (error) {
+              console.log('Error handling Firestore query error:', error);
+              setError(error instanceof Error ? error : new Error('Unknown error'));
               setLoading(false);
             }
           }
@@ -79,14 +86,14 @@ export const useTransactions = () => {
         .collection(FIRESTORE_COLLECTIONS.TRANSACTIONS)
         .where('userId', '==', auth.currentUser.uid)
         .onSnapshot(
-          (snapshot) => {
+          (snapshot: any) => {
             if (!snapshot || !snapshot.docs) {
               setTransactions([]);
               setLoading(false);
               return;
             }
             
-            const transactionsData = snapshot.docs.map((doc) => ({
+            const transactionsData = snapshot.docs.map((doc: any) => ({
               id: doc.id,
               ...doc.data(),
             })) as Transaction[];
@@ -102,9 +109,16 @@ export const useTransactions = () => {
             setLoading(false);
             setError(null);
           },
-          (err) => {
-            setError(err);
-            setLoading(false);
+          (err: any) => {
+            try {
+              console.log('Firestore query error (without orderBy):', err);
+              setError(err instanceof Error ? err : new Error(String(err)));
+              setLoading(false);
+            } catch (error) {
+              console.log('Error handling Firestore query error:', error);
+              setError(error instanceof Error ? error : new Error('Unknown error'));
+              setLoading(false);
+            }
           }
         );
     };

@@ -45,31 +45,44 @@ const StatsScreen: React.FC = () => {
         startDate = new Date(now.getFullYear(), now.getMonth(), 1);
     }
 
+    if (!Array.isArray(transactions)) {
+      return [];
+    }
+
     return transactions.filter((tx) => {
-      // Convert transaction date to Date object
-      let txDate: Date;
-      if (typeof tx.date === 'string') {
-        txDate = new Date(tx.date);
-      } else if (tx.date instanceof Date) {
-        txDate = tx.date;
-      } else if (tx.date && typeof tx.date === 'object') {
-        const dateObj = tx.date as any;
-        if (dateObj.toDate && typeof dateObj.toDate === 'function') {
-          txDate = dateObj.toDate();
-        } else if (dateObj.seconds) {
-          txDate = new Date(dateObj.seconds * 1000);
+      try {
+        if (!tx || typeof tx !== 'object') {
+          return false;
+        }
+
+        // Convert transaction date to Date object
+        let txDate: Date;
+        if (typeof tx.date === 'string') {
+          txDate = new Date(tx.date);
+        } else if (tx.date instanceof Date) {
+          txDate = tx.date;
+        } else if (tx.date && typeof tx.date === 'object') {
+          const dateObj = tx.date as any;
+          if (dateObj.toDate && typeof dateObj.toDate === 'function') {
+            txDate = dateObj.toDate();
+          } else if (dateObj.seconds && typeof dateObj.seconds === 'number') {
+            txDate = new Date(dateObj.seconds * 1000 + (dateObj.nanoseconds || 0) / 1000000);
+          } else {
+            return false; // Skip invalid dates
+          }
         } else {
           return false; // Skip invalid dates
         }
-      } else {
-        return false; // Skip invalid dates
+        
+        if (!txDate || !(txDate instanceof Date) || isNaN(txDate.getTime())) {
+          return false; // Skip invalid dates
+        }
+        
+        return txDate >= startDate && txDate <= endDate;
+      } catch (error) {
+        console.log('Error filtering transaction by date:', error);
+        return false;
       }
-      
-      if (isNaN(txDate.getTime())) {
-        return false; // Skip invalid dates
-      }
-      
-      return txDate >= startDate && txDate <= endDate;
     });
   }, [transactions, filterType]);
 
@@ -78,10 +91,18 @@ const StatsScreen: React.FC = () => {
     let expense = 0;
 
     filteredTransactions.forEach((tx) => {
-      if (tx.type === 'income') {
-        income += tx.amount || 0;
-      } else {
-        expense += tx.amount || 0;
+      try {
+        const amount = typeof tx?.amount === 'number' && !isNaN(tx.amount) && isFinite(tx.amount)
+          ? tx.amount
+          : 0;
+
+        if (tx?.type === 'income') {
+          income += amount;
+        } else if (tx?.type === 'expense') {
+          expense += amount;
+        }
+      } catch (error) {
+        console.log('Error processing transaction in filtered stats:', error);
       }
     });
 
@@ -118,11 +139,22 @@ const StatsScreen: React.FC = () => {
     const expenseByCategory: Record<string, number> = {};
 
     filteredTransactions.forEach((tx) => {
-      const category = tx.category || 'Uncategorized';
-      if (tx.type === 'income') {
-        incomeByCategory[category] = (incomeByCategory[category] || 0) + (tx.amount || 0);
-      } else {
-        expenseByCategory[category] = (expenseByCategory[category] || 0) + (tx.amount || 0);
+      try {
+        const category = tx?.category && typeof tx.category === 'string' && tx.category.trim()
+          ? tx.category.trim()
+          : 'Uncategorized';
+        
+        const amount = typeof tx?.amount === 'number' && !isNaN(tx.amount) && isFinite(tx.amount)
+          ? tx.amount
+          : 0;
+
+        if (tx?.type === 'income') {
+          incomeByCategory[category] = (incomeByCategory[category] || 0) + amount;
+        } else if (tx?.type === 'expense') {
+          expenseByCategory[category] = (expenseByCategory[category] || 0) + amount;
+        }
+      } catch (error) {
+        console.log('Error processing transaction in category data:', error);
       }
     });
 
@@ -252,7 +284,13 @@ const StatsScreen: React.FC = () => {
         <View style={styles.filterContainer}>
           <TouchableOpacity
             style={[styles.filterButton, filterType === 'monthly' && styles.filterButtonActive]}
-            onPress={() => setFilterType('monthly')}
+            onPress={() => {
+              try {
+                setFilterType('monthly');
+              } catch (error) {
+                console.log('Error setting filter type:', error);
+              }
+            }}
           >
             <Text style={[styles.filterText, filterType === 'monthly' && styles.filterTextActive]}>
               Monthly
@@ -260,7 +298,13 @@ const StatsScreen: React.FC = () => {
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.filterButton, filterType === 'yearly' && styles.filterButtonActive]}
-            onPress={() => setFilterType('yearly')}
+            onPress={() => {
+              try {
+                setFilterType('yearly');
+              } catch (error) {
+                console.log('Error setting filter type:', error);
+              }
+            }}
           >
             <Text style={[styles.filterText, filterType === 'yearly' && styles.filterTextActive]}>
               Yearly
@@ -268,7 +312,13 @@ const StatsScreen: React.FC = () => {
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.filterButton, filterType === 'custom' && styles.filterButtonActive]}
-            onPress={() => setFilterType('custom')}
+            onPress={() => {
+              try {
+                setFilterType('custom');
+              } catch (error) {
+                console.log('Error setting filter type:', error);
+              }
+            }}
           >
             <Text style={[styles.filterText, filterType === 'custom' && styles.filterTextActive]}>
               Custom
@@ -306,7 +356,7 @@ const StatsScreen: React.FC = () => {
         </Card>
 
         {/* Bar Chart - Total by Category */}
-        {categoryData.topCategories.length > 0 && (
+        {categoryData.topCategories.length > 0 && combinedBarData?.labels && combinedBarData?.datasets && (
           <Card style={styles.chartCard}>
             <Text style={styles.chartTitle}>Total Amount by Category</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -330,7 +380,7 @@ const StatsScreen: React.FC = () => {
         )}
 
         {/* Bar Chart - Income by Category */}
-        {categoryData.topCategories.some((cat) => cat.income > 0) && (
+        {categoryData.topCategories.some((cat) => cat.income > 0) && incomeBarData?.labels && incomeBarData?.datasets && (
           <Card style={styles.chartCard}>
             <Text style={styles.chartTitle}>Income by Category</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -354,7 +404,7 @@ const StatsScreen: React.FC = () => {
         )}
 
         {/* Bar Chart - Expense by Category */}
-        {categoryData.topCategories.some((cat) => cat.expense > 0) && (
+        {categoryData.topCategories.some((cat) => cat.expense > 0) && expenseBarData?.labels && expenseBarData?.datasets && (
           <Card style={styles.chartCard}>
             <Text style={styles.chartTitle}>Expense by Category</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -378,7 +428,7 @@ const StatsScreen: React.FC = () => {
         )}
 
         {/* Pie Chart - Expenses by Category */}
-        {categoryData.expensePieData.length > 0 && (
+        {categoryData.expensePieData && categoryData.expensePieData.length > 0 && (
           <Card style={styles.chartCard}>
             <Text style={styles.chartTitle}>Expenses by Category</Text>
             <PieChart
@@ -395,7 +445,7 @@ const StatsScreen: React.FC = () => {
         )}
 
         {/* Pie Chart - Income by Category */}
-        {categoryData.incomePieData.length > 0 && (
+        {categoryData.incomePieData && categoryData.incomePieData.length > 0 && (
           <Card style={styles.chartCard}>
             <Text style={styles.chartTitle}>Income by Category</Text>
             <PieChart
@@ -413,23 +463,37 @@ const StatsScreen: React.FC = () => {
 
         <Card style={styles.transactionsCard}>
           <Text style={styles.sectionTitle}>Recent Transactions</Text>
-          {filteredTransactions.slice(0, 5).map((tx) => (
-            <View key={tx.id} style={styles.transactionRow}>
-              <View style={styles.transactionInfo}>
-                <Text style={styles.transactionCategory}>{tx.category}</Text>
-                <Text style={styles.transactionDate}>{formatDate(tx.date)}</Text>
-              </View>
-              <Text
-                style={[
-                  styles.transactionAmount,
-                  tx.type === 'income' ? styles.incomeAmount : styles.expenseAmount,
-                ]}
-              >
-                {tx.type === 'income' ? '+' : '-'}
-                {formatCurrency(tx.amount)}
-              </Text>
-            </View>
-          ))}
+          {filteredTransactions.slice(0, 5).map((tx, index) => {
+            try {
+              const safeId = tx?.id && typeof tx.id === 'string' ? tx.id : `tx-${index}`;
+              const safeCategory = tx?.category && typeof tx.category === 'string' ? tx.category : 'Uncategorized';
+              const safeAmount = typeof tx?.amount === 'number' && !isNaN(tx.amount) ? tx.amount : 0;
+              const safeType = tx?.type === 'income' || tx?.type === 'expense' ? tx.type : 'expense';
+
+              return (
+                <View key={safeId} style={styles.transactionRow}>
+                  <View style={styles.transactionInfo}>
+                    <Text style={styles.transactionCategory}>{safeCategory}</Text>
+                    <Text style={styles.transactionDate}>
+                      {tx?.date ? formatDate(tx.date) : 'Invalid Date'}
+                    </Text>
+                  </View>
+                  <Text
+                    style={[
+                      styles.transactionAmount,
+                      safeType === 'income' ? styles.incomeAmount : styles.expenseAmount,
+                    ]}
+                  >
+                    {safeType === 'income' ? '+' : '-'}
+                    {formatCurrency(safeAmount)}
+                  </Text>
+                </View>
+              );
+            } catch (error) {
+              console.log('Error rendering recent transaction:', error);
+              return null;
+            }
+          })}
           {filteredTransactions.length === 0 && (
             <Text style={styles.emptyText}>No transactions in this period</Text>
           )}
@@ -457,7 +521,13 @@ const StatsScreen: React.FC = () => {
       <View style={styles.viewSelector}>
         <TouchableOpacity
           style={[styles.viewButton, activeView === 'charts' && styles.viewButtonActive]}
-          onPress={() => setActiveView('charts')}
+          onPress={() => {
+            try {
+              setActiveView('charts');
+            } catch (error) {
+              console.log('Error setting active view:', error);
+            }
+          }}
         >
           <Text style={[styles.viewButtonText, activeView === 'charts' && styles.viewButtonTextActive]}>
             Charts View
@@ -465,7 +535,13 @@ const StatsScreen: React.FC = () => {
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.viewButton, activeView === 'summary' && styles.viewButtonActive]}
-          onPress={() => setActiveView('summary')}
+          onPress={() => {
+            try {
+              setActiveView('summary');
+            } catch (error) {
+              console.log('Error setting active view:', error);
+            }
+          }}
         >
           <Text style={[styles.viewButtonText, activeView === 'summary' && styles.viewButtonTextActive]}>
             Summary View

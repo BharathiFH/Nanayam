@@ -18,11 +18,15 @@ const LoginScreen: React.FC = () => {
   const [loading, setLoading] = useState(false);
 
   const handleSignIn = async () => {
+    if (loading) {
+      return; // Prevent multiple simultaneous sign-in attempts
+    }
+
     try {
       setLoading(true);
       await signInWithGoogle();
     } catch (error: unknown) {
-      console.error('Sign in error:', error);
+      console.log('Sign in error:', error);
       const errorCode = (error as any)?.code;
       let errorMessage = 'Failed to sign in. Please try again.';
 
@@ -36,10 +40,14 @@ const LoginScreen: React.FC = () => {
       } else if (errorCode === 'NETWORK_ERROR') {
         errorMessage = 'Network error. Please check your internet connection.';
       } else if (error instanceof Error) {
-        errorMessage = error.message;
+        errorMessage = error.message || errorMessage;
       }
 
-      Alert.alert('Sign In Error', errorMessage);
+      try {
+        Alert.alert('Sign In Error', errorMessage);
+      } catch (alertError) {
+        console.log('Error showing alert:', alertError);
+      }
     } finally {
       setLoading(false);
     }

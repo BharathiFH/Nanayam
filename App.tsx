@@ -62,7 +62,7 @@ function App() {
           }
           setAppReady(true);
         } catch (error) {
-          console.warn('Error hiding splash screen:', error);
+          console.log('Error hiding splash screen:', error);
           // Continue even if hide fails
           setSplashHidden(true);
           setAppReady(true);

@@ -56,19 +56,43 @@ const DashboardScreen: React.FC = () => {
 
       <View style={styles.actionsContainer}>
         <Button
-          title={t('transactions.addTransaction')}
-          onPress={() => navigation.navigate('AddEditTransaction', { transaction: undefined })}
+          title={t('transactions.addTransaction') || 'Add Transaction'}
+          onPress={() => {
+            try {
+              if (navigation && navigation.navigate) {
+                navigation.navigate('AddEditTransaction', { transaction: undefined });
+              }
+            } catch (error) {
+              console.log('Navigation error:', error);
+            }
+          }}
           style={styles.button}
         />
         <Button
-          title={t('transactions.title')}
-          onPress={() => navigation.navigate('TransactionsList')}
+          title={t('transactions.title') || 'Transactions'}
+          onPress={() => {
+            try {
+              if (navigation && navigation.navigate) {
+                navigation.navigate('TransactionsList');
+              }
+            } catch (error) {
+              console.log('Navigation error:', error);
+            }
+          }}
           variant="secondary"
           style={styles.button}
         />
         <Button
-          title={t('settings.title')}
-          onPress={() => navigation.navigate('Settings')}
+          title={t('settings.title') || 'Settings'}
+          onPress={() => {
+            try {
+              if (navigation && navigation.navigate) {
+                navigation.navigate('Settings');
+              }
+            } catch (error) {
+              console.log('Navigation error:', error);
+            }
+          }}
           variant="outline"
           style={styles.button}
         />

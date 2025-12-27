@@ -73,8 +73,14 @@ export const CategoryInput: React.FC<CategoryInputProps> = ({
   };
 
   const handleChangeText = (text: string) => {
-    onChangeText(text);
-    setShowSuggestions(true);
+    try {
+      // Limit category length and sanitize
+      const sanitized = String(text || '').substring(0, 100).trim();
+      onChangeText(sanitized);
+      setShowSuggestions(true);
+    } catch (error) {
+      console.log('Error handling category input:', error);
+    }
   };
 
   return (

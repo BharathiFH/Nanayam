@@ -2,33 +2,86 @@
  * Validation utility functions
  */
 
-export const validateAmount = (amount: string): boolean => {
-  const numAmount = parseFloat(amount);
-  return !isNaN(numAmount) && numAmount > 0;
+export const validateAmount = (amount: string | number | null | undefined): boolean => {
+  try {
+    if (amount === null || amount === undefined) {
+      return false;
+    }
+
+    const numAmount = typeof amount === 'number' ? amount : parseFloat(String(amount));
+    
+    if (isNaN(numAmount)) {
+      return false;
+    }
+
+    if (numAmount <= 0) {
+      return false;
+    }
+
+    if (!isFinite(numAmount)) {
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    console.log('Error validating amount:', error);
+    return false;
+  }
+};
+
+export const validateCategory = (category: string | null | undefined): boolean => {
+  try {
+    if (!category || typeof category !== 'string') {
+      return false;
+    }
+
+    const trimmed = category.trim();
+    if (trimmed === '') {
+      return false;
+    }
+
+    // Limit category length to prevent issues
+    if (trimmed.length > 100) {
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    console.log('Error validating category:', error);
+    return false;
+  }
 };
 
 export const validateTransaction = (transaction: {
-  amount: string;
-  category: string;
-  type: string;
+  amount?: string | number | null | undefined;
+  category?: string | null | undefined;
+  type?: string | null | undefined;
 }): { isValid: boolean; errors: string[] } => {
   const errors: string[] = [];
 
-  if (!validateAmount(transaction.amount)) {
-    errors.push('Amount must be a positive number');
-  }
+  try {
+    if (!validateAmount(transaction.amount)) {
+      errors.push('Amount must be a positive number');
+    }
 
-  if (!transaction.category || transaction.category.trim() === '') {
-    errors.push('Category is required');
-  }
+    if (!validateCategory(transaction.category)) {
+      errors.push('Category is required and must be a valid string');
+    }
 
-  if (!transaction.type || !['income', 'expense'].includes(transaction.type)) {
-    errors.push('Transaction type must be income or expense');
-  }
+    if (!transaction.type || typeof transaction.type !== 'string' || !['income', 'expense'].includes(transaction.type)) {
+      errors.push('Transaction type must be income or expense');
+    }
 
-  return {
-    isValid: errors.length === 0,
-    errors,
-  };
+    return {
+      isValid: errors.length === 0,
+      errors,
+    };
+  } catch (error) {
+    console.log('Error validating transaction:', error);
+    return {
+      isValid: false,
+      errors: ['Invalid transaction data'],
+    };
+  }
 };
 

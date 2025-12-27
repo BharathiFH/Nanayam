@@ -2,8 +2,23 @@
  * Formatting utility functions
  */
 
-export const formatCurrency = (amount: number, currency: string = '₹'): string => {
-  return `${currency}${amount.toFixed(2)}`;
+export const formatCurrency = (amount: number | null | undefined, currency: string = '₹'): string => {
+  try {
+    if (amount === null || amount === undefined) {
+      return `${currency}0.00`;
+    }
+
+    const numAmount = typeof amount === 'number' ? amount : parseFloat(String(amount));
+    
+    if (isNaN(numAmount) || !isFinite(numAmount)) {
+      return `${currency}0.00`;
+    }
+
+    return `${currency}${numAmount.toFixed(2)}`;
+  } catch (error) {
+    console.log('Error formatting currency:', error);
+    return `${currency}0.00`;
+  }
 };
 
 /**
@@ -57,7 +72,7 @@ export const formatDate = (date: string | Date | any): string => {
       day: 'numeric',
     });
   } catch (error) {
-    console.error('Error formatting date:', error, date);
+    console.log('Error formatting date:', error, date);
     return 'Invalid Date';
   }
 };
@@ -79,7 +94,7 @@ export const formatDateTime = (date: string | Date | any): string => {
       minute: '2-digit',
     });
   } catch (error) {
-    console.error('Error formatting date time:', error, date);
+    console.log('Error formatting date time:', error, date);
     return 'Invalid Date';
   }
 };
