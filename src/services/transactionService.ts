@@ -28,6 +28,7 @@ export const updateTransaction = async (transactionId: string, transactionData: 
 
   const data = {
     ...transactionData,
+    userId: auth.currentUser.uid, // Ensure userId is included for Firestore rules
     updatedAt: FieldValue.serverTimestamp(),
   };
 

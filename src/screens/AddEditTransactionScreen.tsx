@@ -7,7 +7,7 @@ import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Button, Input } from '../components';
+import { Button, Input, CategoryInput } from '../components';
 import { createTransaction, updateTransaction } from '../services/transactionService';
 import { validateTransaction } from '../utils/validators';
 import { COLORS, SPACING, FONT_SIZES, TRANSACTION_TYPES } from '../constants';
@@ -42,12 +42,31 @@ const AddEditTransactionScreen: React.FC = () => {
 
     try {
       setLoading(true);
+      
+      // Convert date to ISO string for Firestore (rules require string format)
+      let dateValue: string;
+      if (transaction?.date) {
+        // If editing, use existing date or convert to string
+        if (typeof transaction.date === 'string') {
+          dateValue = transaction.date;
+        } else if (transaction.date instanceof Date) {
+          dateValue = transaction.date.toISOString();
+        } else {
+          // Handle Firestore timestamp or other formats
+          const dateObj = new Date(transaction.date);
+          dateValue = dateObj.toISOString();
+        }
+      } else {
+        // New transaction, use current date
+        dateValue = new Date().toISOString();
+      }
+
       const transactionData = {
         type,
         amount: parseFloat(amount),
         category: category.trim(),
         note: note.trim(),
-        date: transaction?.date ? new Date(transaction.date) : new Date(),
+        date: dateValue,
       };
 
       if (transaction?.id) {
@@ -94,7 +113,7 @@ const AddEditTransactionScreen: React.FC = () => {
         keyboardType="numeric"
       />
 
-      <Input
+      <CategoryInput
         label={t('transactions.category')}
         placeholder={t('transactions.category')}
         value={category}
