@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button } from '../components';
+import { useAuth } from '../hooks/useAuth';
 import { signOut } from '../services/authService';
 import { exportTransactions } from '../services/exportService';
 import i18next, { languageResources } from '../locales/i18n';
@@ -19,9 +20,11 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 const SettingsScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
+  const { user } = useAuth();
 
   const changeLanguage = (lng: string) => {
     i18next.changeLanguage(lng);
+    Alert.alert('Language Changed', `Language has been changed to ${lng === 'en' ? 'English' : lng === 'ta' ? 'Tamil' : 'Hindi'}`);
   };
 
   const handleExport = async (format: 'xlsx' | 'csv') => {
@@ -34,17 +37,55 @@ const SettingsScreen: React.FC = () => {
     }
   };
 
-  const handleLogout = async () => {
+  const handleBackupToDrive = async () => {
     try {
-      await signOut();
-    } catch (error) {
-      console.error('Logout error:', error);
-      Alert.alert('Error', 'Failed to sign out');
+      // Export to Excel first
+      const path = await exportTransactions('xlsx');
+      // In a full implementation, you would upload this file to Google Drive
+      // For now, we'll show a message that the feature is coming soon
+      Alert.alert(
+        'Backup to Google Drive',
+        'File exported successfully. Google Drive upload feature will be available soon.',
+        [{ text: 'OK' }]
+      );
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'An error occurred during backup.';
+      Alert.alert('Backup Failed', errorMessage);
     }
+  };
+
+  const handleLogout = async () => {
+    Alert.alert(
+      t('settings.logout'),
+      'Are you sure you want to logout?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Logout',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await signOut();
+            } catch (error) {
+              console.error('Logout error:', error);
+              Alert.alert('Error', 'Failed to sign out');
+            }
+          },
+        },
+      ]
+    );
   };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.userSection}>
+        <Text style={styles.userName}>{user?.name || 'User'}</Text>
+        {user?.email && <Text style={styles.userEmail}>{user.email}</Text>}
+      </View>
+
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>{t('settings.language')}</Text>
         <Button
@@ -84,6 +125,16 @@ const SettingsScreen: React.FC = () => {
       </View>
 
       <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Backup</Text>
+        <Button
+          title={t('settings.uploadToGoogleDrive')}
+          onPress={handleBackupToDrive}
+          variant="secondary"
+          style={styles.button}
+        />
+      </View>
+
+      <View style={styles.section}>
         <Button
           title={t('settings.logout')}
           onPress={handleLogout}
@@ -102,6 +153,23 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: SPACING.md,
+  },
+  userSection: {
+    backgroundColor: COLORS.surface,
+    padding: SPACING.lg,
+    borderRadius: 8,
+    marginBottom: SPACING.xl,
+    alignItems: 'center',
+  },
+  userName: {
+    fontSize: FONT_SIZES.xl,
+    fontWeight: 'bold',
+    color: COLORS.text,
+    marginBottom: SPACING.xs,
+  },
+  userEmail: {
+    fontSize: FONT_SIZES.sm,
+    color: COLORS.textSecondary,
   },
   section: {
     marginBottom: SPACING.xl,

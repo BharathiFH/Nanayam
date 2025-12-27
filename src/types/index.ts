@@ -25,10 +25,13 @@ export interface User {
 }
 
 export interface NavigationParams {
+  MainTabs: undefined;
   Dashboard: undefined;
   TransactionsList: undefined;
   AddEditTransaction: { transaction?: Transaction } | undefined;
   Settings: undefined;
+  Stats: undefined;
+  Account: undefined;
   Login: undefined;
 }
 

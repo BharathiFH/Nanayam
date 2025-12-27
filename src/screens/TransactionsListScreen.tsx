@@ -3,10 +3,11 @@
  */
 
 import React from 'react';
-import { View, Text, FlatList, StyleSheet, Alert } from 'react-native';
+import { View, Text, FlatList, StyleSheet, Alert, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import { Button, Card, LoadingSpinner } from '../components';
 import { useTransactions } from '../hooks/useTransactions';
 import { deleteTransaction } from '../services/transactionService';
@@ -113,6 +114,13 @@ const TransactionsListScreen: React.FC = () => {
         keyExtractor={(item) => item.id || Math.random().toString()}
         contentContainerStyle={styles.listContent}
       />
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => navigation.navigate('AddEditTransaction', { transaction: undefined })}
+        activeOpacity={0.8}
+      >
+        <Icon name="add" size={28} color="#FFFFFF" />
+      </TouchableOpacity>
     </View>
   );
 };
@@ -187,6 +195,25 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: FONT_SIZES.md,
     color: COLORS.error,
+  },
+  fab: {
+    position: 'absolute',
+    right: SPACING.lg,
+    bottom: SPACING.lg,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: COLORS.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
   },
 });
 

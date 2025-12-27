@@ -3,11 +3,15 @@
  */
 
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Alert } from 'react-native';
+import { View, Text, StyleSheet, Alert, Image, Dimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Button, LoadingSpinner } from '../components';
+import { GoogleSigninButton } from '@react-native-google-signin/google-signin';
+import { LoadingSpinner } from '../components';
 import { signInWithGoogle } from '../services/authService';
 import { COLORS, SPACING, FONT_SIZES } from '../constants';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const LOGO_WIDTH = SCREEN_WIDTH * 0.75;
 
 const LoginScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -43,16 +47,26 @@ const LoginScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.appName}>{t('appName')}</Text>
+      <View style={styles.logoContainer}>
+        <Image
+          source={require('../assets/nanayam.png')}
+          style={styles.logo}
+          resizeMode="contain"
+        />
+      </View>
+
+      <Text style={styles.appName}>Nanayam</Text>
       <Text style={styles.slogan}>{t('slogan')}</Text>
+
       {loading ? (
         <LoadingSpinner />
       ) : (
-        <Button
-          title={t('login.signInWithGoogle')}
+        <GoogleSigninButton
+          style={styles.googleButton}
+          size={GoogleSigninButton.Size.Wide}
+          color={GoogleSigninButton.Color.Light}
           onPress={handleSignIn}
           disabled={loading}
-          style={styles.button}
         />
       )}
     </View>
@@ -67,20 +81,35 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     backgroundColor: COLORS.background,
   },
+  logoContainer: {
+    width: LOGO_WIDTH,
+    height: LOGO_WIDTH,
+    marginBottom: SPACING.xl,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  logo: {
+    width: '100%',
+    height: '100%',
+  },
   appName: {
     fontSize: FONT_SIZES.xxl,
     fontWeight: 'bold',
-    marginBottom: SPACING.sm,
-    color: COLORS.text,
+    marginBottom: SPACING.md,
+    color: COLORS.primary,
+    textTransform: 'capitalize',
   },
   slogan: {
     fontSize: FONT_SIZES.md,
-    color: COLORS.textSecondary,
+    color: COLORS.primary,
     marginBottom: SPACING.xl * 2,
     textAlign: 'center',
   },
-  button: {
-    minWidth: 200,
+  googleButton: {
+    width: 230, 
+    height: 48,
+    fontSize: FONT_SIZES.md,
+
   },
 });
 

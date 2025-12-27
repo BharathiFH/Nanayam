@@ -1,21 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Background color (optional, can be removed if you want transparent) -->
-    <item>
-        <color android:color="@android:color/white" />
-    </item>
-    
-    <!-- Icon scaled to 75% width, centered -->
-    <item>
-        <inset
-            android:insetLeft="12.5%"
-            android:insetRight="12.5%"
-            android:insetTop="0dp"
-            android:insetBottom="0dp">
-            <bitmap
-                android:gravity="center"
-                android:src="@mipmap/ic_launcher_foreground" />
-        </inset>
-    </item>
+    <!-- Full-size splash screen image -->
+    <item android:drawable="@drawable/splash" />
 </layer-list>
 

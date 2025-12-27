@@ -9,7 +9,7 @@ export const COLORS = {
   warning: '#FF9800',
   info: '#2196F3',
   success: '#4CAF50',
-  background: '#F5F5F5',
+  background: '#ffffff',
   surface: '#FFFFFF',
   text: '#333333',
   textSecondary: '#666666',
