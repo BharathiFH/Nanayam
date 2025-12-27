@@ -12,8 +12,9 @@ import { useAuth } from '../hooks/useAuth';
 import { signOut } from '../services/authService';
 import { exportTransactions } from '../services/exportService';
 import i18next, { languageResources } from '../locales/i18n';
-import { SUPPORTED_LANGUAGES, EXPORT_FORMATS, STRINGS } from '../constants';
+import { SUPPORTED_LANGUAGES, EXPORT_FORMATS, STRINGS, CURRENCIES } from '../constants';
 import { globalStyles } from '../styles/globalStyles';
+import { useCurrency } from '../context/CurrencyContext';
 import type { RootStackParamList } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -22,6 +23,7 @@ const SettingsScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const { user } = useAuth();
+  const { currency, setCurrency } = useCurrency();
 
   const changeLanguage = (lng: string) => {
     try {
@@ -39,6 +41,26 @@ const SettingsScreen: React.FC = () => {
       }
     } catch (error) {
       console.log('Error changing language:', error);
+    }
+  };
+
+  const changeCurrency = async (currencyCode: keyof typeof CURRENCIES) => {
+    try {
+      await setCurrency(currencyCode);
+      const currencyName = CURRENCIES[currencyCode].name;
+      const currencySymbol = CURRENCIES[currencyCode].symbol;
+      try {
+        Alert.alert(STRINGS.CURRENCY_CHANGED, STRINGS.CURRENCY_CHANGED_MESSAGE(currencyName, currencySymbol));
+      } catch (alertError) {
+        console.log('Error showing currency change alert:', alertError);
+      }
+    } catch (error) {
+      console.log('Error changing currency:', error);
+      try {
+        Alert.alert(STRINGS.SIGN_IN_ERROR, STRINGS.FAILED_TO_CHANGE_CURRENCY);
+      } catch (alertError) {
+        console.log('Error showing currency error alert:', alertError);
+      }
     }
   };
 
@@ -138,6 +160,19 @@ const SettingsScreen: React.FC = () => {
       <View style={globalStyles.userSection}>
         <Text style={globalStyles.userName}>{user?.name || STRINGS.USER}</Text>
         {user?.email && <Text style={globalStyles.userEmail}>{user.email}</Text>}
+      </View>
+
+      <View style={globalStyles.section}>
+        <Text style={globalStyles.sectionTitle}>{STRINGS.CURRENCY}</Text>
+        {Object.entries(CURRENCIES).map(([code, curr]) => (
+          <Button
+            key={code}
+            title={`${curr.symbol} ${curr.name} (${curr.code})${currency.code === code ? ' ✓' : ''}`}
+            onPress={() => changeCurrency(code as keyof typeof CURRENCIES)}
+            variant={currency.code === code ? 'primary' : 'outline'}
+            style={globalStyles.buttonMargin}
+          />
+        ))}
       </View>
 
       <View style={globalStyles.section}>

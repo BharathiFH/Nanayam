@@ -9,9 +9,10 @@ import { BarChart, PieChart } from 'react-native-chart-kit';
 import { Card } from '../components';
 import { useTransactions } from '../hooks/useTransactions';
 import { useTransactionStats } from '../hooks/useTransactionStats';
-import { formatCurrency, formatDate } from '../utils/formatters';
+import { useFormatCurrency, formatDate } from '../utils/formatters';
 import { COLORS, SPACING, STRINGS } from '../constants';
 import { globalStyles } from '../styles/globalStyles';
+import { useCurrency } from '../context/CurrencyContext';
 import type { Transaction } from '../types';
 
 const screenWidth = Dimensions.get('window').width;
@@ -24,6 +25,8 @@ const StatsScreen: React.FC = () => {
   const { totalExpense } = useTransactionStats();
   const [activeView, setActiveView] = useState<'charts' | 'summary'>('charts');
   const [filterType, setFilterType] = useState<FilterType>('monthly');
+  const formatCurrency = useFormatCurrency();
+  const { currencySymbol } = useCurrency();
 
   const filteredTransactions = useMemo(() => {
     const now = new Date();
@@ -372,7 +375,7 @@ const StatsScreen: React.FC = () => {
                 verticalLabelRotation={30}
                 showValuesOnTopOfBars
                 fromZero
-                yAxisLabel={STRINGS.CURRENCY_SYMBOL}
+                yAxisLabel={currencySymbol}
                 yAxisSuffix=""
                 style={globalStyles.chart}
               />
@@ -396,7 +399,7 @@ const StatsScreen: React.FC = () => {
                 verticalLabelRotation={30}
                 showValuesOnTopOfBars
                 fromZero
-                yAxisLabel={STRINGS.CURRENCY_SYMBOL}
+                yAxisLabel={currencySymbol}
                 yAxisSuffix=""
                 style={globalStyles.chart}
               />
@@ -420,7 +423,7 @@ const StatsScreen: React.FC = () => {
                 verticalLabelRotation={30}
                 showValuesOnTopOfBars
                 fromZero
-                yAxisLabel={STRINGS.CURRENCY_SYMBOL}
+                yAxisLabel={currencySymbol}
                 yAxisSuffix=""
                 style={globalStyles.chart}
               />

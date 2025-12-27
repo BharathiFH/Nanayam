@@ -11,7 +11,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { Button, Card, LoadingSpinner } from '../components';
 import { useTransactions } from '../hooks/useTransactions';
 import { deleteTransaction } from '../services/transactionService';
-import { formatCurrency, formatDate } from '../utils/formatters';
+import { useFormatCurrency, formatDate } from '../utils/formatters';
 import { globalStyles } from '../styles/globalStyles';
 import { STRINGS } from '../constants';
 import type { RootStackParamList, Transaction } from '../types';
@@ -22,6 +22,7 @@ const TransactionsListScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const { transactions, loading, error } = useTransactions();
+  const formatCurrency = useFormatCurrency();
 
   const handleDelete = (id: string) => {
     if (!id || typeof id !== 'string' || id.trim() === '') {

@@ -13,6 +13,7 @@ import { useAuth } from './src/hooks/useAuth';
 import { LoadingSpinner } from './src/components';
 import { globalStyles } from './src/styles/globalStyles';
 import { STRINGS } from './src/constants';
+import { CurrencyProvider } from './src/context/CurrencyContext';
 import './src/locales/i18n'; // Initialize i18n
 
 class ErrorBoundary extends React.Component<
@@ -86,10 +87,12 @@ function App() {
   return (
     <ErrorBoundary>
       <SafeAreaProvider>
-        <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-        <NavigationContainer>
-          <AppNavigator isAuthenticated={!!user} />
-        </NavigationContainer>
+        <CurrencyProvider>
+          <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+          <NavigationContainer>
+            <AppNavigator isAuthenticated={!!user} />
+          </NavigationContainer>
+        </CurrencyProvider>
       </SafeAreaProvider>
     </ErrorBoundary>
   );

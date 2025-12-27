@@ -2,6 +2,33 @@
  * Formatting utility functions
  */
 
+import { useCurrency } from '../context/CurrencyContext';
+
+// Hook version that uses currency from context
+export const useFormatCurrency = () => {
+  const { currencySymbol } = useCurrency();
+  
+  return (amount: number | null | undefined): string => {
+    try {
+      if (amount === null || amount === undefined) {
+        return `${currencySymbol}0.00`;
+      }
+
+      const numAmount = typeof amount === 'number' ? amount : parseFloat(String(amount));
+      
+      if (isNaN(numAmount) || !isFinite(numAmount)) {
+        return `${currencySymbol}0.00`;
+      }
+
+      return `${currencySymbol}${numAmount.toFixed(2)}`;
+    } catch (error) {
+      console.log('Error formatting currency:', error);
+      return `${currencySymbol}0.00`;
+    }
+  };
+};
+
+// Direct function version (for use outside components or with explicit currency)
 export const formatCurrency = (amount: number | null | undefined, currency: string = '₹'): string => {
   try {
     if (amount === null || amount === undefined) {

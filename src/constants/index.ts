@@ -58,6 +58,22 @@ export const SUPPORTED_LANGUAGES = {
   HI: 'hi',
 } as const;
 
+// Supported currencies
+export const CURRENCIES = {
+  INR: { symbol: '₹', code: 'INR', name: 'Indian Rupee' },
+  USD: { symbol: '$', code: 'USD', name: 'US Dollar' },
+  EUR: { symbol: '€', code: 'EUR', name: 'Euro' },
+  GBP: { symbol: '£', code: 'GBP', name: 'British Pound' },
+  JPY: { symbol: '¥', code: 'JPY', name: 'Japanese Yen' },
+  AUD: { symbol: 'A$', code: 'AUD', name: 'Australian Dollar' },
+  CAD: { symbol: 'C$', code: 'CAD', name: 'Canadian Dollar' },
+  SGD: { symbol: 'S$', code: 'SGD', name: 'Singapore Dollar' },
+  AED: { symbol: 'د.إ', code: 'AED', name: 'UAE Dirham' },
+  SAR: { symbol: '﷼', code: 'SAR', name: 'Saudi Riyal' },
+} as const;
+
+export const DEFAULT_CURRENCY = CURRENCIES.INR;
+
 // String constants for UI labels, messages, and text
 export const STRINGS = {
   // Common UI Labels
@@ -146,5 +162,11 @@ export const STRINGS = {
   
   // Currency Symbol
   CURRENCY_SYMBOL: '₹',
+  
+  // Currency Messages
+  CURRENCY_CHANGED: 'Currency Changed',
+  CURRENCY_CHANGED_MESSAGE: (currencyName: string, symbol: string) => `Currency has been changed to ${currencyName} (${symbol})`,
+  CURRENCY: 'Currency',
+  FAILED_TO_CHANGE_CURRENCY: 'Failed to change currency. Please try again.',
 } as const;
 

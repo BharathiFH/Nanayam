@@ -10,7 +10,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button, Card, LoadingSpinner } from '../components';
 import { useTransactionStats } from '../hooks/useTransactionStats';
 import { useAuth } from '../hooks/useAuth';
-import { formatCurrency } from '../utils/formatters';
+import { useFormatCurrency } from '../utils/formatters';
 import { globalStyles } from '../styles/globalStyles';
 import { STRINGS } from '../constants';
 import type { RootStackParamList } from '../types';
@@ -22,6 +22,7 @@ const DashboardScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const { loading: authLoading } = useAuth();
   const { totalIncome, totalExpense, balance, transactionCount } = useTransactionStats();
+  const formatCurrency = useFormatCurrency();
 
   if (authLoading) {
     return <LoadingSpinner />;

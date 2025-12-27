@@ -7,13 +7,14 @@ import { Text, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../components';
 import { useTransactionStats } from '../hooks/useTransactionStats';
-import { formatCurrency } from '../utils/formatters';
+import { useFormatCurrency } from '../utils/formatters';
 import { globalStyles } from '../styles/globalStyles';
 import { STRINGS } from '../constants';
 
 const AccountScreen: React.FC = () => {
   const { t } = useTranslation();
   const { totalIncome, totalExpense, balance } = useTransactionStats();
+  const formatCurrency = useFormatCurrency();
 
   return (
     <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
