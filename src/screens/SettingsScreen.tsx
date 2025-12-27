@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { View, Text, StyleSheet, Alert, ScrollView } from 'react-native';
+import { View, Text, Alert, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -12,7 +12,8 @@ import { useAuth } from '../hooks/useAuth';
 import { signOut } from '../services/authService';
 import { exportTransactions } from '../services/exportService';
 import i18next, { languageResources } from '../locales/i18n';
-import { COLORS, SPACING, FONT_SIZES, SUPPORTED_LANGUAGES, EXPORT_FORMATS } from '../constants';
+import { SUPPORTED_LANGUAGES, EXPORT_FORMATS } from '../constants';
+import { globalStyles } from '../styles/globalStyles';
 import type { RootStackParamList } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -133,109 +134,70 @@ const SettingsScreen: React.FC = () => {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.userSection}>
-        <Text style={styles.userName}>{user?.name || 'User'}</Text>
-        {user?.email && <Text style={styles.userEmail}>{user.email}</Text>}
+    <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
+      <View style={globalStyles.userSection}>
+        <Text style={globalStyles.userName}>{user?.name || 'User'}</Text>
+        {user?.email && <Text style={globalStyles.userEmail}>{user.email}</Text>}
       </View>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>{t('settings.language')}</Text>
+      <View style={globalStyles.section}>
+        <Text style={globalStyles.sectionTitle}>{t('settings.language')}</Text>
         <Button
           title={`${t('settings.language')}: English`}
           onPress={() => changeLanguage(SUPPORTED_LANGUAGES.EN)}
           variant="outline"
-          style={styles.button}
+          style={globalStyles.buttonMargin}
         />
         <Button
           title={`${t('settings.language')}: Tamil`}
           onPress={() => changeLanguage(SUPPORTED_LANGUAGES.TA)}
           variant="outline"
-          style={styles.button}
+          style={globalStyles.buttonMargin}
         />
         <Button
           title={`${t('settings.language')}: Hindi`}
           onPress={() => changeLanguage(SUPPORTED_LANGUAGES.HI)}
           variant="outline"
-          style={styles.button}
+          style={globalStyles.buttonMargin}
         />
       </View>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>{t('settings.export')}</Text>
+      <View style={globalStyles.section}>
+        <Text style={globalStyles.sectionTitle}>{t('settings.export')}</Text>
         <Button
           title={t('settings.exportToExcel')}
           onPress={() => handleExport(EXPORT_FORMATS.XLSX)}
           variant="secondary"
-          style={styles.button}
+          style={globalStyles.buttonMargin}
         />
         <Button
           title={t('settings.exportToCsv')}
           onPress={() => handleExport(EXPORT_FORMATS.CSV)}
           variant="secondary"
-          style={styles.button}
+          style={globalStyles.buttonMargin}
         />
       </View>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Backup</Text>
+      <View style={globalStyles.section}>
+        <Text style={globalStyles.sectionTitle}>Backup</Text>
         <Button
           title={t('settings.uploadToGoogleDrive')}
           onPress={handleBackupToDrive}
           variant="secondary"
-          style={styles.button}
+          style={globalStyles.buttonMargin}
         />
       </View>
 
-      <View style={styles.section}>
+      <View style={globalStyles.section}>
         <Button
           title={t('settings.logout')}
           onPress={handleLogout}
           variant="danger"
-          style={styles.button}
+          style={globalStyles.buttonMargin}
         />
       </View>
     </ScrollView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  content: {
-    padding: SPACING.md,
-  },
-  userSection: {
-    backgroundColor: COLORS.surface,
-    padding: SPACING.lg,
-    borderRadius: 8,
-    marginBottom: SPACING.xl,
-    alignItems: 'center',
-  },
-  userName: {
-    fontSize: FONT_SIZES.xl,
-    fontWeight: 'bold',
-    color: COLORS.text,
-    marginBottom: SPACING.xs,
-  },
-  userEmail: {
-    fontSize: FONT_SIZES.sm,
-    color: COLORS.textSecondary,
-  },
-  section: {
-    marginBottom: SPACING.xl,
-  },
-  sectionTitle: {
-    fontSize: FONT_SIZES.lg,
-    fontWeight: '600',
-    color: COLORS.text,
-    marginBottom: SPACING.md,
-  },
-  button: {
-    marginBottom: SPACING.md,
-  },
-});
 
 export default SettingsScreen;

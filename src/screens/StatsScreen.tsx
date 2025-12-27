@@ -3,14 +3,15 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BarChart, PieChart } from 'react-native-chart-kit';
 import { Card } from '../components';
 import { useTransactions } from '../hooks/useTransactions';
 import { useTransactionStats } from '../hooks/useTransactionStats';
 import { formatCurrency, formatDate } from '../utils/formatters';
-import { COLORS, SPACING, FONT_SIZES } from '../constants';
+import { COLORS, SPACING } from '../constants';
+import { globalStyles } from '../styles/globalStyles';
 import type { Transaction } from '../types';
 
 const screenWidth = Dimensions.get('window').width;
@@ -280,10 +281,10 @@ const StatsScreen: React.FC = () => {
     };
 
     return (
-      <View style={styles.chartsContainer}>
-        <View style={styles.filterContainer}>
+      <View style={globalStyles.chartsContainer}>
+        <View style={globalStyles.filterContainer}>
           <TouchableOpacity
-            style={[styles.filterButton, filterType === 'monthly' && styles.filterButtonActive]}
+            style={[globalStyles.filterButton, filterType === 'monthly' && globalStyles.filterButtonActive]}
             onPress={() => {
               try {
                 setFilterType('monthly');
@@ -292,12 +293,12 @@ const StatsScreen: React.FC = () => {
               }
             }}
           >
-            <Text style={[styles.filterText, filterType === 'monthly' && styles.filterTextActive]}>
+            <Text style={[globalStyles.filterText, filterType === 'monthly' && globalStyles.filterTextActive]}>
               Monthly
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.filterButton, filterType === 'yearly' && styles.filterButtonActive]}
+            style={[globalStyles.filterButton, filterType === 'yearly' && globalStyles.filterButtonActive]}
             onPress={() => {
               try {
                 setFilterType('yearly');
@@ -306,12 +307,12 @@ const StatsScreen: React.FC = () => {
               }
             }}
           >
-            <Text style={[styles.filterText, filterType === 'yearly' && styles.filterTextActive]}>
+            <Text style={[globalStyles.filterText, filterType === 'yearly' && globalStyles.filterTextActive]}>
               Yearly
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.filterButton, filterType === 'custom' && styles.filterButtonActive]}
+            style={[globalStyles.filterButton, filterType === 'custom' && globalStyles.filterButtonActive]}
             onPress={() => {
               try {
                 setFilterType('custom');
@@ -320,33 +321,33 @@ const StatsScreen: React.FC = () => {
               }
             }}
           >
-            <Text style={[styles.filterText, filterType === 'custom' && styles.filterTextActive]}>
+            <Text style={[globalStyles.filterText, filterType === 'custom' && globalStyles.filterTextActive]}>
               Custom
             </Text>
           </TouchableOpacity>
         </View>
 
         {/* Summary Stats */}
-        <Card style={styles.summaryStatsCard}>
-          <View style={styles.summaryStatsRow}>
-            <View style={styles.summaryStatItem}>
-              <Text style={styles.summaryStatLabel}>Income</Text>
-              <Text style={[styles.summaryStatValue, styles.incomeAmount]}>
+        <Card style={globalStyles.summaryStatsCard}>
+          <View style={globalStyles.summaryStatsRow}>
+            <View style={globalStyles.summaryStatItem}>
+              <Text style={globalStyles.summaryStatLabel}>Income</Text>
+              <Text style={[globalStyles.summaryStatValue, globalStyles.incomeAmount]}>
                 {formatCurrency(filteredStats.income)}
               </Text>
             </View>
-            <View style={styles.summaryStatItem}>
-              <Text style={styles.summaryStatLabel}>Expense</Text>
-              <Text style={[styles.summaryStatValue, styles.expenseAmount]}>
+            <View style={globalStyles.summaryStatItem}>
+              <Text style={globalStyles.summaryStatLabel}>Expense</Text>
+              <Text style={[globalStyles.summaryStatValue, globalStyles.expenseAmount]}>
                 {formatCurrency(filteredStats.expense)}
               </Text>
             </View>
-            <View style={styles.summaryStatItem}>
-              <Text style={styles.summaryStatLabel}>Balance</Text>
+            <View style={globalStyles.summaryStatItem}>
+              <Text style={globalStyles.summaryStatLabel}>Balance</Text>
               <Text
                 style={[
-                  styles.summaryStatValue,
-                  filteredStats.balance >= 0 ? styles.incomeAmount : styles.expenseAmount,
+                  globalStyles.summaryStatValue,
+                  filteredStats.balance >= 0 ? globalStyles.incomeAmount : globalStyles.expenseAmount,
                 ]}
               >
                 {formatCurrency(filteredStats.balance)}
@@ -357,8 +358,8 @@ const StatsScreen: React.FC = () => {
 
         {/* Bar Chart - Total by Category */}
         {categoryData.topCategories.length > 0 && combinedBarData?.labels && combinedBarData?.datasets && (
-          <Card style={styles.chartCard}>
-            <Text style={styles.chartTitle}>Total Amount by Category</Text>
+          <Card style={globalStyles.chartCard}>
+            <Text style={globalStyles.chartTitle}>Total Amount by Category</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <BarChart
                 data={combinedBarData}
@@ -373,7 +374,7 @@ const StatsScreen: React.FC = () => {
                 fromZero
                 yAxisLabel="₹"
                 yAxisSuffix=""
-                style={styles.chart}
+                style={globalStyles.chart}
               />
             </ScrollView>
           </Card>
@@ -381,8 +382,8 @@ const StatsScreen: React.FC = () => {
 
         {/* Bar Chart - Income by Category */}
         {categoryData.topCategories.some((cat) => cat.income > 0) && incomeBarData?.labels && incomeBarData?.datasets && (
-          <Card style={styles.chartCard}>
-            <Text style={styles.chartTitle}>Income by Category</Text>
+          <Card style={globalStyles.chartCard}>
+            <Text style={globalStyles.chartTitle}>Income by Category</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <BarChart
                 data={incomeBarData}
@@ -397,7 +398,7 @@ const StatsScreen: React.FC = () => {
                 fromZero
                 yAxisLabel="₹"
                 yAxisSuffix=""
-                style={styles.chart}
+                style={globalStyles.chart}
               />
             </ScrollView>
           </Card>
@@ -405,8 +406,8 @@ const StatsScreen: React.FC = () => {
 
         {/* Bar Chart - Expense by Category */}
         {categoryData.topCategories.some((cat) => cat.expense > 0) && expenseBarData?.labels && expenseBarData?.datasets && (
-          <Card style={styles.chartCard}>
-            <Text style={styles.chartTitle}>Expense by Category</Text>
+          <Card style={globalStyles.chartCard}>
+            <Text style={globalStyles.chartTitle}>Expense by Category</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <BarChart
                 data={expenseBarData}
@@ -421,7 +422,7 @@ const StatsScreen: React.FC = () => {
                 fromZero
                 yAxisLabel="₹"
                 yAxisSuffix=""
-                style={styles.chart}
+                style={globalStyles.chart}
               />
             </ScrollView>
           </Card>
@@ -429,8 +430,8 @@ const StatsScreen: React.FC = () => {
 
         {/* Pie Chart - Expenses by Category */}
         {categoryData.expensePieData && categoryData.expensePieData.length > 0 && (
-          <Card style={styles.chartCard}>
-            <Text style={styles.chartTitle}>Expenses by Category</Text>
+          <Card style={globalStyles.chartCard}>
+            <Text style={globalStyles.chartTitle}>Expenses by Category</Text>
             <PieChart
               data={categoryData.expensePieData}
               width={screenWidth - SPACING.md * 4}
@@ -439,15 +440,15 @@ const StatsScreen: React.FC = () => {
               accessor="amount"
               backgroundColor="transparent"
               paddingLeft="15"
-              style={styles.chart}
+              style={globalStyles.chart}
             />
           </Card>
         )}
 
         {/* Pie Chart - Income by Category */}
         {categoryData.incomePieData && categoryData.incomePieData.length > 0 && (
-          <Card style={styles.chartCard}>
-            <Text style={styles.chartTitle}>Income by Category</Text>
+          <Card style={globalStyles.chartCard}>
+            <Text style={globalStyles.chartTitle}>Income by Category</Text>
             <PieChart
               data={categoryData.incomePieData}
               width={screenWidth - SPACING.md * 4}
@@ -456,13 +457,13 @@ const StatsScreen: React.FC = () => {
               accessor="amount"
               backgroundColor="transparent"
               paddingLeft="15"
-              style={styles.chart}
+              style={globalStyles.chart}
             />
           </Card>
         )}
 
-        <Card style={styles.transactionsCard}>
-          <Text style={styles.sectionTitle}>Recent Transactions</Text>
+        <Card style={globalStyles.card}>
+          <Text style={globalStyles.sectionTitle}>Recent Transactions</Text>
           {filteredTransactions.slice(0, 5).map((tx, index) => {
             try {
               const safeId = tx?.id && typeof tx.id === 'string' ? tx.id : `tx-${index}`;
@@ -471,17 +472,17 @@ const StatsScreen: React.FC = () => {
               const safeType = tx?.type === 'income' || tx?.type === 'expense' ? tx.type : 'expense';
 
               return (
-                <View key={safeId} style={styles.transactionRow}>
-                  <View style={styles.transactionInfo}>
-                    <Text style={styles.transactionCategory}>{safeCategory}</Text>
-                    <Text style={styles.transactionDate}>
+                <View key={safeId} style={globalStyles.transactionRow}>
+                  <View style={globalStyles.transactionInfo}>
+                    <Text style={globalStyles.transactionCategory}>{safeCategory}</Text>
+                    <Text style={globalStyles.transactionDate}>
                       {tx?.date ? formatDate(tx.date) : 'Invalid Date'}
                     </Text>
                   </View>
                   <Text
                     style={[
-                      styles.transactionAmount,
-                      safeType === 'income' ? styles.incomeAmount : styles.expenseAmount,
+                      globalStyles.transactionAmount,
+                      safeType === 'income' ? globalStyles.incomeAmount : globalStyles.expenseAmount,
                     ]}
                   >
                     {safeType === 'income' ? '+' : '-'}
@@ -495,7 +496,7 @@ const StatsScreen: React.FC = () => {
             }
           })}
           {filteredTransactions.length === 0 && (
-            <Text style={styles.emptyText}>No transactions in this period</Text>
+            <Text style={globalStyles.emptyTextMedium}>No transactions in this period</Text>
           )}
         </Card>
       </View>
@@ -504,11 +505,11 @@ const StatsScreen: React.FC = () => {
 
   const renderSummaryView = () => {
     return (
-      <View style={styles.summaryContainer}>
-        <Card style={styles.summaryCard}>
-          <Text style={styles.summaryTitle}>Total Expenses</Text>
-          <Text style={styles.summaryAmount}>{formatCurrency(totalExpense)}</Text>
-          <Text style={styles.summarySubtext}>
+      <View style={globalStyles.summaryContainer}>
+        <Card style={globalStyles.summaryCard}>
+          <Text style={globalStyles.summaryTitle}>Total Expenses</Text>
+          <Text style={globalStyles.summaryAmount}>{formatCurrency(totalExpense)}</Text>
+          <Text style={globalStyles.summarySubtext}>
             Accumulated until {formatDate(new Date())}
           </Text>
         </Card>
@@ -517,10 +518,10 @@ const StatsScreen: React.FC = () => {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.viewSelector}>
+    <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
+      <View style={globalStyles.viewSelector}>
         <TouchableOpacity
-          style={[styles.viewButton, activeView === 'charts' && styles.viewButtonActive]}
+          style={[globalStyles.viewButton, activeView === 'charts' && globalStyles.viewButtonActive]}
           onPress={() => {
             try {
               setActiveView('charts');
@@ -529,12 +530,12 @@ const StatsScreen: React.FC = () => {
             }
           }}
         >
-          <Text style={[styles.viewButtonText, activeView === 'charts' && styles.viewButtonTextActive]}>
+          <Text style={[globalStyles.viewButtonText, activeView === 'charts' && globalStyles.viewButtonTextActive]}>
             Charts View
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.viewButton, activeView === 'summary' && styles.viewButtonActive]}
+          style={[globalStyles.viewButton, activeView === 'summary' && globalStyles.viewButtonActive]}
           onPress={() => {
             try {
               setActiveView('summary');
@@ -543,7 +544,7 @@ const StatsScreen: React.FC = () => {
             }
           }}
         >
-          <Text style={[styles.viewButtonText, activeView === 'summary' && styles.viewButtonTextActive]}>
+          <Text style={[globalStyles.viewButtonText, activeView === 'summary' && globalStyles.viewButtonTextActive]}>
             Summary View
           </Text>
         </TouchableOpacity>
@@ -553,194 +554,6 @@ const StatsScreen: React.FC = () => {
     </ScrollView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  content: {
-    padding: SPACING.md,
-  },
-  viewSelector: {
-    flexDirection: 'row',
-    marginBottom: SPACING.md,
-    gap: SPACING.sm,
-  },
-  viewButton: {
-    flex: 1,
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-    borderRadius: 8,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: 'center',
-  },
-  viewButtonActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  viewButtonText: {
-    fontSize: FONT_SIZES.sm,
-    color: COLORS.text,
-    fontWeight: '500',
-  },
-  viewButtonTextActive: {
-    color: '#FFFFFF',
-  },
-  chartsContainer: {
-    gap: SPACING.md,
-  },
-  filterContainer: {
-    flexDirection: 'row',
-    gap: SPACING.sm,
-    marginBottom: SPACING.md,
-  },
-  filterButton: {
-    flex: 1,
-    paddingVertical: SPACING.xs,
-    paddingHorizontal: SPACING.sm,
-    borderRadius: 6,
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: 'center',
-  },
-  filterButtonActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  filterText: {
-    fontSize: FONT_SIZES.xs,
-    color: COLORS.text,
-  },
-  filterTextActive: {
-    color: '#FFFFFF',
-  },
-  chartCard: {
-    marginBottom: SPACING.md,
-  },
-  chartTitle: {
-    fontSize: FONT_SIZES.lg,
-    fontWeight: '600',
-    color: COLORS.text,
-    marginBottom: SPACING.md,
-  },
-  summaryStatsCard: {
-    marginBottom: SPACING.md,
-    padding: SPACING.md,
-  },
-  summaryStatsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  summaryStatItem: {
-    alignItems: 'center',
-  },
-  summaryStatLabel: {
-    fontSize: FONT_SIZES.xs,
-    color: COLORS.textSecondary,
-    marginBottom: SPACING.xs,
-  },
-  summaryStatValue: {
-    fontSize: FONT_SIZES.lg,
-    fontWeight: 'bold',
-  },
-  chart: {
-    marginVertical: SPACING.sm,
-    borderRadius: 16,
-  },
-  chartLegend: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: SPACING.sm,
-    gap: SPACING.md,
-  },
-  legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.xs,
-  },
-  legendColor: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-  },
-  legendText: {
-    fontSize: FONT_SIZES.xs,
-    color: COLORS.text,
-  },
-  transactionsCard: {
-    marginBottom: SPACING.md,
-  },
-  sectionTitle: {
-    fontSize: FONT_SIZES.lg,
-    fontWeight: '600',
-    color: COLORS.text,
-    marginBottom: SPACING.md,
-  },
-  transactionRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-  },
-  transactionInfo: {
-    flex: 1,
-  },
-  transactionCategory: {
-    fontSize: FONT_SIZES.md,
-    fontWeight: '500',
-    color: COLORS.text,
-  },
-  transactionDate: {
-    fontSize: FONT_SIZES.xs,
-    color: COLORS.textSecondary,
-    marginTop: SPACING.xs,
-  },
-  transactionAmount: {
-    fontSize: FONT_SIZES.md,
-    fontWeight: 'bold',
-    marginLeft: SPACING.md,
-  },
-  incomeAmount: {
-    color: COLORS.income,
-  },
-  expenseAmount: {
-    color: COLORS.expense,
-  },
-  emptyText: {
-    fontSize: FONT_SIZES.md,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    padding: SPACING.lg,
-  },
-  summaryContainer: {
-    gap: SPACING.md,
-  },
-  summaryCard: {
-    padding: SPACING.xl,
-    alignItems: 'center',
-  },
-  summaryTitle: {
-    fontSize: FONT_SIZES.lg,
-    color: COLORS.textSecondary,
-    marginBottom: SPACING.md,
-  },
-  summaryAmount: {
-    fontSize: FONT_SIZES.xxl,
-    fontWeight: 'bold',
-    color: COLORS.expense,
-    marginBottom: SPACING.sm,
-  },
-  summarySubtext: {
-    fontSize: FONT_SIZES.sm,
-    color: COLORS.textSecondary,
-  },
-});
 
 export default StatsScreen;
 

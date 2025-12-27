@@ -3,14 +3,15 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, Text, ScrollView, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button, Input, CategoryInput } from '../components';
 import { createTransaction, updateTransaction } from '../services/transactionService';
 import { validateTransaction } from '../utils/validators';
-import { COLORS, SPACING, FONT_SIZES, TRANSACTION_TYPES } from '../constants';
+import { TRANSACTION_TYPES } from '../constants';
+import { globalStyles } from '../styles/globalStyles';
 import type { RootStackParamList, Transaction } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -137,12 +138,12 @@ const AddEditTransactionScreen: React.FC = () => {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>
+    <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
+      <Text style={globalStyles.title}>
         {transaction ? t('transactions.editTransaction') : t('transactions.addTransaction')}
       </Text>
 
-      <View style={styles.typeSelector}>
+      <View style={globalStyles.typeSelector}>
         <Button
           title={t('transactions.income')}
           onPress={() => {
@@ -153,7 +154,7 @@ const AddEditTransactionScreen: React.FC = () => {
             }
           }}
           variant={type === TRANSACTION_TYPES.INCOME ? 'primary' : 'outline'}
-          style={styles.typeButton}
+          style={globalStyles.typeButton}
           disabled={loading}
         />
         <Button
@@ -166,7 +167,7 @@ const AddEditTransactionScreen: React.FC = () => {
             }
           }}
           variant={type === TRANSACTION_TYPES.EXPENSE ? 'danger' : 'outline'}
-          style={styles.typeButton}
+          style={globalStyles.typeButton}
           disabled={loading}
         />
       </View>
@@ -223,37 +224,10 @@ const AddEditTransactionScreen: React.FC = () => {
         onPress={handleSave}
         loading={loading}
         disabled={loading}
-        style={styles.saveButton}
+        style={globalStyles.buttonMarginTop}
       />
     </ScrollView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  content: {
-    padding: SPACING.md,
-  },
-  title: {
-    fontSize: FONT_SIZES.xl,
-    fontWeight: 'bold',
-    marginBottom: SPACING.lg,
-    color: COLORS.text,
-  },
-  typeSelector: {
-    flexDirection: 'row',
-    gap: SPACING.md,
-    marginBottom: SPACING.md,
-  },
-  typeButton: {
-    flex: 1,
-  },
-  saveButton: {
-    marginTop: SPACING.md,
-  },
-});
 
 export default AddEditTransactionScreen;

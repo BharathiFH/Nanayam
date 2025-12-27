@@ -4,13 +4,14 @@
  */
 
 import React, { useEffect, useState, ErrorInfo } from 'react';
-import { StatusBar, useColorScheme, View, Text, StyleSheet } from 'react-native';
+import { StatusBar, useColorScheme, View, Text } from 'react-native';
 import SplashScreen from 'react-native-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { useAuth } from './src/hooks/useAuth';
 import { LoadingSpinner } from './src/components';
+import { globalStyles } from './src/styles/globalStyles';
 import './src/locales/i18n'; // Initialize i18n
 
 class ErrorBoundary extends React.Component<
@@ -33,9 +34,9 @@ class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>Something went wrong</Text>
-          <Text style={styles.errorDetails}>{this.state.error?.message}</Text>
+        <View style={[globalStyles.centerContainer, { padding: 20, backgroundColor: '#fff' }]}>
+          <Text style={[globalStyles.errorText, { fontSize: 18, marginBottom: 10 }]}>Something went wrong</Text>
+          <Text style={[globalStyles.textSmall, { textAlign: 'center' }]}>{this.state.error?.message}</Text>
         </View>
       );
     }
@@ -92,26 +93,5 @@ function App() {
     </ErrorBoundary>
   );
 }
-
-const styles = StyleSheet.create({
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-    backgroundColor: '#fff',
-  },
-  errorText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    color: '#F44336',
-  },
-  errorDetails: {
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
-  },
-});
 
 export default App;

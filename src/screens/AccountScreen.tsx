@@ -3,41 +3,41 @@
  */
 
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { Text, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../components';
 import { useTransactionStats } from '../hooks/useTransactionStats';
 import { formatCurrency } from '../utils/formatters';
-import { COLORS, SPACING, FONT_SIZES } from '../constants';
+import { globalStyles } from '../styles/globalStyles';
 
 const AccountScreen: React.FC = () => {
   const { t } = useTranslation();
   const { totalIncome, totalExpense, balance } = useTransactionStats();
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Financial Summary</Text>
+    <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
+      <Text style={globalStyles.title}>Financial Summary</Text>
 
-      <Card style={styles.card}>
-        <Text style={styles.label}>{t('dashboard.income')}</Text>
-        <Text style={[styles.amount, styles.incomeAmount]}>
+      <Card style={[globalStyles.card, globalStyles.cardPadding] as any}>
+        <Text style={globalStyles.labelMedium}>{t('dashboard.income')}</Text>
+        <Text style={[globalStyles.amount, globalStyles.incomeAmount]}>
           {formatCurrency(totalIncome)}
         </Text>
       </Card>
 
-      <Card style={styles.card}>
-        <Text style={styles.label}>{t('dashboard.expense')}</Text>
-        <Text style={[styles.amount, styles.expenseAmount]}>
+      <Card style={[globalStyles.card, globalStyles.cardPadding] as any}>
+        <Text style={globalStyles.labelMedium}>{t('dashboard.expense')}</Text>
+        <Text style={[globalStyles.amount, globalStyles.expenseAmount]}>
           {formatCurrency(totalExpense)}
         </Text>
       </Card>
 
-      <Card style={[styles.card, styles.balanceCard]}>
-        <Text style={styles.label}>{t('dashboard.balance')}</Text>
+      <Card style={[globalStyles.card, globalStyles.cardPadding, globalStyles.balanceCard] as any}>
+        <Text style={globalStyles.labelMedium}>{t('dashboard.balance')}</Text>
         <Text
           style={[
-            styles.amount,
-            balance >= 0 ? styles.incomeAmount : styles.expenseAmount,
+            globalStyles.amount,
+            balance >= 0 ? globalStyles.incomeAmount : globalStyles.expenseAmount,
           ]}
         >
           {formatCurrency(balance)}
@@ -46,46 +46,6 @@ const AccountScreen: React.FC = () => {
     </ScrollView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  content: {
-    padding: SPACING.md,
-  },
-  title: {
-    fontSize: FONT_SIZES.xl,
-    fontWeight: 'bold',
-    color: COLORS.text,
-    marginBottom: SPACING.lg,
-  },
-  card: {
-    marginBottom: SPACING.md,
-    padding: SPACING.lg,
-  },
-  balanceCard: {
-    backgroundColor: COLORS.primary + '10',
-    borderWidth: 2,
-    borderColor: COLORS.primary,
-  },
-  label: {
-    fontSize: FONT_SIZES.md,
-    color: COLORS.textSecondary,
-    marginBottom: SPACING.sm,
-  },
-  amount: {
-    fontSize: FONT_SIZES.xxl,
-    fontWeight: 'bold',
-  },
-  incomeAmount: {
-    color: COLORS.income,
-  },
-  expenseAmount: {
-    color: COLORS.expense,
-  },
-});
 
 export default AccountScreen;
 

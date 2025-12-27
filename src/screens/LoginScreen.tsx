@@ -3,12 +3,12 @@
  */
 
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Alert, Image, Dimensions } from 'react-native';
+import { View, Text, Alert, Image, Dimensions, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { GoogleSigninButton } from '@react-native-google-signin/google-signin';
 import { LoadingSpinner } from '../components';
 import { signInWithGoogle } from '../services/authService';
-import { COLORS, SPACING, FONT_SIZES } from '../constants';
+import { globalStyles } from '../styles/globalStyles';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const LOGO_WIDTH = SCREEN_WIDTH * 0.75;
@@ -54,23 +54,23 @@ const LoginScreen: React.FC = () => {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.logoContainer}>
+    <View style={[globalStyles.container, globalStyles.centerContainer]}>
+      <View style={[globalStyles.logoContainer, { width: LOGO_WIDTH, height: LOGO_WIDTH }]}>
         <Image
           source={require('../assets/nanayam.png')}
-          style={styles.logo}
+          style={globalStyles.logo}
           resizeMode="contain"
         />
       </View>
 
-      <Text style={styles.appName}>Nanayam</Text>
-      <Text style={styles.slogan}>{t('slogan')}</Text>
+      <Text style={globalStyles.appName}>Nanayam</Text>
+      <Text style={globalStyles.slogan}>{t('slogan')}</Text>
 
       {loading ? (
         <LoadingSpinner />
       ) : (
         <GoogleSigninButton
-          style={styles.googleButton}
+          style={globalStyles.googleButton}
           size={GoogleSigninButton.Size.Wide}
           color={GoogleSigninButton.Color.Light}
           onPress={handleSignIn}
@@ -80,45 +80,5 @@ const LoginScreen: React.FC = () => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: SPACING.lg,
-    backgroundColor: COLORS.background,
-  },
-  logoContainer: {
-    width: LOGO_WIDTH,
-    height: LOGO_WIDTH,
-    marginBottom: SPACING.xl,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  logo: {
-    width: '100%',
-    height: '100%',
-  },
-  appName: {
-    fontSize: FONT_SIZES.xxl,
-    fontWeight: 'bold',
-    marginBottom: SPACING.md,
-    color: COLORS.primary,
-    textTransform: 'capitalize',
-  },
-  slogan: {
-    fontSize: FONT_SIZES.md,
-    color: COLORS.primary,
-    marginBottom: SPACING.xl * 2,
-    textAlign: 'center',
-  },
-  googleButton: {
-    width: 230, 
-    height: 48,
-    fontSize: FONT_SIZES.md,
-
-  },
-});
 
 export default LoginScreen;
