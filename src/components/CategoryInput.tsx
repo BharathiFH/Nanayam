@@ -12,7 +12,7 @@ import {
   StyleSheet,
   ViewStyle,
 } from 'react-native';
-import { COLORS, SPACING, BORDER_RADIUS, FONT_SIZES } from '../constants';
+import { COLORS, SPACING, BORDER_RADIUS, FONT_SIZES, STRINGS } from '../constants';
 import { useCategories } from '../hooks/useCategories';
 
 interface CategoryInputProps {
@@ -126,7 +126,7 @@ export const CategoryInput: React.FC<CategoryInputProps> = ({
        value.trim() !== '' && 
        !categories.some((cat) => cat.toLowerCase() === value.toLowerCase().trim()) && (
         <Text style={styles.hintText}>
-          Creating new category: "{value.trim()}"
+          {STRINGS.CREATING_NEW_CATEGORY} "{value.trim()}"
         </Text>
       )}
     </View>

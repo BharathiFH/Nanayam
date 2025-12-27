@@ -9,6 +9,7 @@ import { Card } from '../components';
 import { useTransactionStats } from '../hooks/useTransactionStats';
 import { formatCurrency } from '../utils/formatters';
 import { globalStyles } from '../styles/globalStyles';
+import { STRINGS } from '../constants';
 
 const AccountScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -16,7 +17,7 @@ const AccountScreen: React.FC = () => {
 
   return (
     <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
-      <Text style={globalStyles.title}>Financial Summary</Text>
+      <Text style={globalStyles.title}>{STRINGS.FINANCIAL_SUMMARY}</Text>
 
       <Card style={[globalStyles.card, globalStyles.cardPadding] as any}>
         <Text style={globalStyles.labelMedium}>{t('dashboard.income')}</Text>

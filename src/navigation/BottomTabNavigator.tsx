@@ -6,7 +6,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTranslation } from 'react-i18next';
-import { COLORS } from '../constants';
+import { COLORS, STRINGS } from '../constants';
 
 // Screens
 import TransactionsListScreen from '../screens/TransactionsListScreen';
@@ -29,13 +29,13 @@ const TransactionsStack = () => {
       <Stack.Screen
         name="TransactionsList"
         component={TransactionsListScreen}
-        options={{ headerShown: true, title: 'Transactions' }}
+        options={{ headerShown: true, title: STRINGS.TRANSACTIONS }}
       />
       <Stack.Screen
         name="AddEditTransaction"
         component={AddEditTransactionScreen}
         options={({ route }) => ({
-          title: route.params?.transaction ? 'Edit Transaction' : 'Add Transaction',
+          title: route.params?.transaction ? STRINGS.EDIT_TRANSACTION : STRINGS.ADD_TRANSACTION,
         })}
       />
     </Stack.Navigator>
@@ -75,24 +75,24 @@ export const BottomTabNavigator: React.FC = () => {
         name="Stats"
         component={StatsScreen}
         options={{
-          tabBarLabel: 'Stats',
+          tabBarLabel: STRINGS.STATS,
           tabBarIcon: ({ color, size }) => (
             <Icon name="bar-chart" size={size} color={color} />
           ),
           headerShown: true,
-          title: 'Stats',
+          title: STRINGS.STATS,
         }}
       />
       <Tab.Screen
         name="Account"
         component={AccountScreen}
         options={{
-          tabBarLabel: 'Account',
+          tabBarLabel: STRINGS.ACCOUNT,
           tabBarIcon: ({ color, size }) => (
             <Icon name="account-balance-wallet" size={size} color={color} />
           ),
           headerShown: true,
-          title: 'Account',
+          title: STRINGS.ACCOUNT,
         }}
       />
       <Tab.Screen

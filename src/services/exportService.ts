@@ -4,6 +4,7 @@
 
 import { firestore, auth } from './firebase';
 import { FIRESTORE_COLLECTIONS } from '../config/firebase';
+import { STRINGS } from '../constants';
 import RNFS from 'react-native-fs';
 import XLSX from 'xlsx';
 import type { Transaction } from '../types';
@@ -59,7 +60,7 @@ export const exportTransactions = async (format: 'xlsx' | 'csv'): Promise<string
       try {
         const ws = XLSX.utils.json_to_sheet(data);
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Transactions');
+        XLSX.utils.book_append_sheet(wb, ws, STRINGS.TRANSACTIONS_SHEET_NAME);
         const wbout = XLSX.write(wb, { type: 'binary', bookType: 'xlsx' });
         fileContent = wbout;
         fileExtension = '.xlsx';

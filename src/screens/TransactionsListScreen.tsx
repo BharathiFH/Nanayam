@@ -13,6 +13,7 @@ import { useTransactions } from '../hooks/useTransactions';
 import { deleteTransaction } from '../services/transactionService';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import { globalStyles } from '../styles/globalStyles';
+import { STRINGS } from '../constants';
 import type { RootStackParamList, Transaction } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -30,15 +31,15 @@ const TransactionsListScreen: React.FC = () => {
 
     try {
       Alert.alert(
-        t('transactions.delete') || 'Delete',
+        t('transactions.delete') || STRINGS.DELETE,
         t('transactions.deleteConfirmation') || 'Are you sure you want to delete this transaction?',
         [
           {
-            text: 'Cancel',
+            text: STRINGS.CANCEL,
             style: 'cancel',
           },
           {
-            text: 'OK',
+            text: STRINGS.OK,
             onPress: async () => {
               try {
                 await deleteTransaction(id);
@@ -65,7 +66,7 @@ const TransactionsListScreen: React.FC = () => {
     try {
       const safeCategory = item?.category && typeof item.category === 'string' 
         ? item.category 
-        : 'Uncategorized';
+        : STRINGS.UNCATEGORIZED;
       const safeNote = item?.note && typeof item.note === 'string' 
         ? item.note 
         : 'No note';
@@ -86,7 +87,7 @@ const TransactionsListScreen: React.FC = () => {
               <Text style={globalStyles.category}>{safeCategory}</Text>
               <Text style={globalStyles.note}>{safeNote}</Text>
               <Text style={globalStyles.date}>
-                {item?.date ? formatDate(item.date) : 'Invalid Date'}
+                {item?.date ? formatDate(item.date) : STRINGS.INVALID_DATE}
               </Text>
             </View>
             <Text
@@ -101,7 +102,7 @@ const TransactionsListScreen: React.FC = () => {
           </View>
           <View style={globalStyles.actions}>
             <Button
-              title={t('transactions.editTransaction') || 'Edit'}
+              title={t('transactions.editTransaction') || STRINGS.EDIT}
               onPress={() => {
                 try {
                   if (navigation && navigation.navigate) {
@@ -115,7 +116,7 @@ const TransactionsListScreen: React.FC = () => {
               style={globalStyles.actionButton}
             />
             <Button
-              title={t('transactions.delete') || 'Delete'}
+              title={t('transactions.delete') || STRINGS.DELETE}
               onPress={() => {
                 if (safeId) {
                   handleDelete(safeId);
@@ -140,7 +141,7 @@ const TransactionsListScreen: React.FC = () => {
   if (error) {
     return (
       <View style={globalStyles.centerContainer}>
-        <Text style={globalStyles.errorText}>Error loading transactions</Text>
+        <Text style={globalStyles.errorText}>{STRINGS.ERROR_LOADING_TRANSACTIONS}</Text>
       </View>
     );
   }
@@ -148,7 +149,7 @@ const TransactionsListScreen: React.FC = () => {
   if (transactions.length === 0) {
     return (
       <View style={globalStyles.centerContainer}>
-        <Text style={globalStyles.emptyText}>No transactions yet</Text>
+        <Text style={globalStyles.emptyText}>{STRINGS.NO_TRANSACTIONS_YET}</Text>
         <Button
           title={t('transactions.addTransaction') || 'Add Transaction'}
           onPress={() => {

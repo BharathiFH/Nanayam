@@ -10,7 +10,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button, Input, CategoryInput } from '../components';
 import { createTransaction, updateTransaction } from '../services/transactionService';
 import { validateTransaction } from '../utils/validators';
-import { TRANSACTION_TYPES } from '../constants';
+import { TRANSACTION_TYPES, STRINGS } from '../constants';
 import { globalStyles } from '../styles/globalStyles';
 import type { RootStackParamList, Transaction } from '../types';
 
@@ -42,7 +42,7 @@ const AddEditTransactionScreen: React.FC = () => {
       
       if (!validation.isValid) {
         try {
-          Alert.alert('Validation Error', validation.errors.join('\n'));
+          Alert.alert(STRINGS.VALIDATION_ERROR, validation.errors.join('\n'));
         } catch (alertError) {
           console.log('Error showing validation alert:', alertError);
         }
@@ -54,19 +54,19 @@ const AddEditTransactionScreen: React.FC = () => {
       // Safely parse amount
       const parsedAmount = parseFloat(String(amount).trim());
       if (isNaN(parsedAmount) || parsedAmount <= 0 || !isFinite(parsedAmount)) {
-        throw new Error('Invalid amount');
+        throw new Error(STRINGS.INVALID_AMOUNT);
       }
 
       // Validate and sanitize category
       const sanitizedCategory = String(category || '').trim();
       if (sanitizedCategory === '' || sanitizedCategory.length > 100) {
-        throw new Error('Invalid category');
+        throw new Error(STRINGS.INVALID_CATEGORY);
       }
 
       // Validate and sanitize note
       const sanitizedNote = String(note || '').trim();
       if (sanitizedNote.length > 500) {
-        throw new Error('Note is too long (max 500 characters)');
+        throw new Error(STRINGS.NOTE_TOO_LONG);
       }
 
       // Convert date to ISO string for Firestore (rules require string format)

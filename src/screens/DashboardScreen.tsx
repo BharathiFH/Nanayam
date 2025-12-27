@@ -12,6 +12,7 @@ import { useTransactionStats } from '../hooks/useTransactionStats';
 import { useAuth } from '../hooks/useAuth';
 import { formatCurrency } from '../utils/formatters';
 import { globalStyles } from '../styles/globalStyles';
+import { STRINGS } from '../constants';
 import type { RootStackParamList } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -99,7 +100,7 @@ const DashboardScreen: React.FC = () => {
       </View>
 
       <Text style={globalStyles.transactionCount}>
-        {transactionCount} {transactionCount === 1 ? 'transaction' : 'transactions'}
+        {transactionCount} {transactionCount === 1 ? STRINGS.TRANSACTION : STRINGS.TRANSACTIONS}
       </Text>
     </ScrollView>
   );

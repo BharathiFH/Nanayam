@@ -12,6 +12,7 @@ import { AppNavigator } from './src/navigation/AppNavigator';
 import { useAuth } from './src/hooks/useAuth';
 import { LoadingSpinner } from './src/components';
 import { globalStyles } from './src/styles/globalStyles';
+import { STRINGS } from './src/constants';
 import './src/locales/i18n'; // Initialize i18n
 
 class ErrorBoundary extends React.Component<
@@ -35,7 +36,7 @@ class ErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <View style={[globalStyles.centerContainer, { padding: 20, backgroundColor: '#fff' }]}>
-          <Text style={[globalStyles.errorText, { fontSize: 18, marginBottom: 10 }]}>Something went wrong</Text>
+          <Text style={[globalStyles.errorText, { fontSize: 18, marginBottom: 10 }]}>{STRINGS.SOMETHING_WENT_WRONG}</Text>
           <Text style={[globalStyles.textSmall, { textAlign: 'center' }]}>{this.state.error?.message}</Text>
         </View>
       );

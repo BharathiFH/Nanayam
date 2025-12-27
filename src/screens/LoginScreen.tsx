@@ -9,6 +9,7 @@ import { GoogleSigninButton } from '@react-native-google-signin/google-signin';
 import { LoadingSpinner } from '../components';
 import { signInWithGoogle } from '../services/authService';
 import { globalStyles } from '../styles/globalStyles';
+import { STRINGS } from '../constants';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const LOGO_WIDTH = SCREEN_WIDTH * 0.75;
@@ -28,23 +29,22 @@ const LoginScreen: React.FC = () => {
     } catch (error: unknown) {
       console.log('Sign in error:', error);
       const errorCode = (error as any)?.code;
-      let errorMessage = 'Failed to sign in. Please try again.';
+      let errorMessage = STRINGS.FAILED_TO_SIGN_IN;
 
       if (errorCode === 'SIGN_IN_CANCELLED') {
         return;
       } else if (errorCode === 'SIGN_IN_REQUIRED') {
-        errorMessage = 'Google Sign-In is required. Please try again.';
+        errorMessage = STRINGS.GOOGLE_SIGNIN_REQUIRED;
       } else if (errorCode === 'DEVELOPER_ERROR') {
-        errorMessage =
-          'Google Sign-In configuration error.\n\nPlease verify:\n1. SHA-1 certificate is added to Firebase Console\n2. Wait 5-10 minutes after adding SHA-1\n3. Web Client ID matches google-services.json\n4. OAuth consent screen is configured\n5. Rebuild the app after changes\n\nCheck console logs for details.';
+        errorMessage = STRINGS.GOOGLE_SIGNIN_CONFIG_ERROR;
       } else if (errorCode === 'NETWORK_ERROR') {
-        errorMessage = 'Network error. Please check your internet connection.';
+        errorMessage = STRINGS.NETWORK_ERROR;
       } else if (error instanceof Error) {
         errorMessage = error.message || errorMessage;
       }
 
       try {
-        Alert.alert('Sign In Error', errorMessage);
+        Alert.alert(STRINGS.SIGN_IN_ERROR, errorMessage);
       } catch (alertError) {
         console.log('Error showing alert:', alertError);
       }

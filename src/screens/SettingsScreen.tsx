@@ -12,7 +12,7 @@ import { useAuth } from '../hooks/useAuth';
 import { signOut } from '../services/authService';
 import { exportTransactions } from '../services/exportService';
 import i18next, { languageResources } from '../locales/i18n';
-import { SUPPORTED_LANGUAGES, EXPORT_FORMATS } from '../constants';
+import { SUPPORTED_LANGUAGES, EXPORT_FORMATS, STRINGS } from '../constants';
 import { globalStyles } from '../styles/globalStyles';
 import type { RootStackParamList } from '../types';
 
@@ -31,9 +31,9 @@ const SettingsScreen: React.FC = () => {
       }
 
       i18next.changeLanguage(lng);
-      const languageName = lng === 'en' ? 'English' : lng === 'ta' ? 'Tamil' : lng === 'hi' ? 'Hindi' : lng;
+      const languageName = lng === 'en' ? STRINGS.LANGUAGE_ENGLISH : lng === 'ta' ? STRINGS.LANGUAGE_TAMIL : lng === 'hi' ? STRINGS.LANGUAGE_HINDI : lng;
       try {
-        Alert.alert('Language Changed', `Language has been changed to ${languageName}`);
+        Alert.alert(STRINGS.LANGUAGE_CHANGED, STRINGS.LANGUAGE_CHANGED_MESSAGE(languageName));
       } catch (alertError) {
         console.log('Error showing language change alert:', alertError);
       }
@@ -54,15 +54,15 @@ const SettingsScreen: React.FC = () => {
       }
 
       try {
-        Alert.alert('Export Successful', `File saved to ${path}`);
+        Alert.alert(STRINGS.EXPORT_SUCCESSFUL, STRINGS.EXPORT_SUCCESS_MESSAGE(path));
       } catch (alertError) {
         console.log('Error showing export success alert:', alertError);
       }
     } catch (error: unknown) {
       console.log('Export error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'An error occurred during export.';
+      const errorMessage = error instanceof Error ? error.message : STRINGS.AN_ERROR_OCCURRED_DURING_EXPORT;
       try {
-        Alert.alert('Export Failed', errorMessage);
+        Alert.alert(STRINGS.EXPORT_FAILED, errorMessage);
       } catch (alertError) {
         console.log('Error showing export error alert:', alertError);
       }
@@ -81,9 +81,9 @@ const SettingsScreen: React.FC = () => {
       // For now, we'll show a message that the feature is coming soon
       try {
         Alert.alert(
-          'Backup to Google Drive',
-          'File exported successfully. Google Drive upload feature will be available soon.',
-          [{ text: 'OK' }]
+          STRINGS.BACKUP_TO_GOOGLE_DRIVE,
+          STRINGS.BACKUP_SUCCESS_MESSAGE,
+          [{ text: STRINGS.OK }]
         );
       } catch (alertError) {
         console.log('Error showing backup alert:', alertError);
@@ -102,24 +102,24 @@ const SettingsScreen: React.FC = () => {
   const handleLogout = async () => {
     try {
       Alert.alert(
-        t('settings.logout') || 'Logout',
-        'Are you sure you want to logout?',
+        t('settings.logout') || STRINGS.LOGOUT,
+        STRINGS.ARE_YOU_SURE,
         [
           {
-            text: 'Cancel',
+            text: STRINGS.CANCEL,
             style: 'cancel',
           },
           {
-            text: 'Logout',
+            text: STRINGS.LOGOUT,
             style: 'destructive',
             onPress: async () => {
               try {
                 await signOut();
               } catch (error) {
                 console.log('Logout error:', error);
-                const errorMessage = error instanceof Error ? error.message : 'Failed to sign out';
+                const errorMessage = error instanceof Error ? error.message : STRINGS.FAILED_TO_SIGN_OUT;
                 try {
-                  Alert.alert('Error', errorMessage);
+                  Alert.alert(STRINGS.SIGN_IN_ERROR, errorMessage);
                 } catch (alertError) {
                   console.log('Error showing logout error alert:', alertError);
                 }
@@ -136,26 +136,26 @@ const SettingsScreen: React.FC = () => {
   return (
     <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
       <View style={globalStyles.userSection}>
-        <Text style={globalStyles.userName}>{user?.name || 'User'}</Text>
+        <Text style={globalStyles.userName}>{user?.name || STRINGS.USER}</Text>
         {user?.email && <Text style={globalStyles.userEmail}>{user.email}</Text>}
       </View>
 
       <View style={globalStyles.section}>
         <Text style={globalStyles.sectionTitle}>{t('settings.language')}</Text>
         <Button
-          title={`${t('settings.language')}: English`}
+          title={`${t('settings.language')}: ${STRINGS.LANGUAGE_ENGLISH}`}
           onPress={() => changeLanguage(SUPPORTED_LANGUAGES.EN)}
           variant="outline"
           style={globalStyles.buttonMargin}
         />
         <Button
-          title={`${t('settings.language')}: Tamil`}
+          title={`${t('settings.language')}: ${STRINGS.LANGUAGE_TAMIL}`}
           onPress={() => changeLanguage(SUPPORTED_LANGUAGES.TA)}
           variant="outline"
           style={globalStyles.buttonMargin}
         />
         <Button
-          title={`${t('settings.language')}: Hindi`}
+          title={`${t('settings.language')}: ${STRINGS.LANGUAGE_HINDI}`}
           onPress={() => changeLanguage(SUPPORTED_LANGUAGES.HI)}
           variant="outline"
           style={globalStyles.buttonMargin}
@@ -179,7 +179,7 @@ const SettingsScreen: React.FC = () => {
       </View>
 
       <View style={globalStyles.section}>
-        <Text style={globalStyles.sectionTitle}>Backup</Text>
+        <Text style={globalStyles.sectionTitle}>{STRINGS.BACKUP}</Text>
         <Button
           title={t('settings.uploadToGoogleDrive')}
           onPress={handleBackupToDrive}
