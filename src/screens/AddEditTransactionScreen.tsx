@@ -3,7 +3,8 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Alert, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, ScrollView, Alert, TouchableOpacity, Platform, KeyboardAvoidingView } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -25,6 +26,7 @@ const AddEditTransactionScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<AddEditTransactionRouteProp>();
   const { transaction } = route.params || {};
+  const insets = useSafeAreaInsets();
 
   const [type, setType] = useState<Transaction['type']>(
     transaction?.type || TRANSACTION_TYPES.INCOME
@@ -152,7 +154,19 @@ const AddEditTransactionScreen: React.FC = () => {
   };
 
   return (
-    <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+    >
+      <ScrollView 
+        style={globalStyles.container} 
+        contentContainerStyle={[
+          globalStyles.content,
+          { paddingBottom: 80 + Math.max(insets.bottom - 5, 0) }
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
       <Text style={globalStyles.title}>
         {transaction ? t('transactions.editTransaction') : t('transactions.addTransaction')}
       </Text>
@@ -310,7 +324,8 @@ const AddEditTransactionScreen: React.FC = () => {
         disabled={loading}
         style={globalStyles.buttonMarginTop}
       />
-    </ScrollView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 };
 

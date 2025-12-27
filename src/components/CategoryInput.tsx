@@ -14,6 +14,8 @@ import {
 } from 'react-native';
 import { COLORS, SPACING, BORDER_RADIUS, FONT_SIZES, STRINGS } from '../constants';
 import { useCategories } from '../hooks/useCategories';
+import { useUserCategories } from '../hooks/useUserCategories';
+import { getCategoryEmoji } from '../utils/categoryEmoji';
 
 interface CategoryInputProps {
   label?: string;
@@ -33,8 +35,14 @@ export const CategoryInput: React.FC<CategoryInputProps> = ({
   containerStyle,
 }) => {
   const { categories } = useCategories();
+  const { categories: userCategories } = useUserCategories();
   const [isFocused, setIsFocused] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  
+  // Get emoji for the selected category
+  const selectedCategoryEmoji = useMemo(() => {
+    return getCategoryEmoji(value, userCategories);
+  }, [value, userCategories]);
 
   const filteredSuggestions = useMemo(() => {
     if (!value || value.trim() === '') {
@@ -87,32 +95,42 @@ export const CategoryInput: React.FC<CategoryInputProps> = ({
     <View style={[styles.container, containerStyle]}>
       {label && <Text style={styles.label}>{label}</Text>}
       <View style={styles.inputContainer}>
-        <TextInput
-          style={[
-            styles.input,
-            error && styles.inputError,
-            isFocused && styles.inputFocused,
-          ]}
-          value={value}
-          onChangeText={handleChangeText}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
-          placeholder={placeholder}
-          placeholderTextColor={COLORS.textSecondary}
-        />
+        <View style={styles.inputWrapper}>
+          {value && value.trim() !== '' && (
+            <Text style={styles.emojiPrefix}>{selectedCategoryEmoji}</Text>
+          )}
+          <TextInput
+            style={[
+              styles.input,
+              error && styles.inputError,
+              isFocused && styles.inputFocused,
+              value && value.trim() !== '' && styles.inputWithEmoji,
+            ]}
+            value={value}
+            onChangeText={handleChangeText}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            placeholder={placeholder}
+            placeholderTextColor={COLORS.textSecondary}
+          />
+        </View>
         {showSuggestions && filteredSuggestions.length > 0 && (
           <View style={styles.suggestionsContainer}>
             <FlatList
               data={filteredSuggestions}
               keyExtractor={(item) => item}
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  style={styles.suggestionItem}
-                  onPress={() => handleSelectCategory(item)}
-                >
-                  <Text style={styles.suggestionText}>{item}</Text>
-                </TouchableOpacity>
-              )}
+              renderItem={({ item }) => {
+                const itemEmoji = getCategoryEmoji(item, userCategories);
+                return (
+                  <TouchableOpacity
+                    style={styles.suggestionItem}
+                    onPress={() => handleSelectCategory(item)}
+                  >
+                    <Text style={styles.suggestionEmoji}>{itemEmoji}</Text>
+                    <Text style={styles.suggestionText}>{item}</Text>
+                  </TouchableOpacity>
+                );
+              }}
               style={styles.suggestionsList}
               nestedScrollEnabled
               keyboardShouldPersistTaps="handled"
@@ -147,6 +165,18 @@ const styles = StyleSheet.create({
   inputContainer: {
     position: 'relative',
   },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  emojiPrefix: {
+    fontSize: FONT_SIZES.lg,
+    position: 'absolute',
+    left: SPACING.md + 2,
+    zIndex: 1,
+    lineHeight: FONT_SIZES.lg + 4,
+  },
   input: {
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -155,6 +185,10 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     color: COLORS.text,
     backgroundColor: COLORS.surface,
+    flex: 1,
+  },
+  inputWithEmoji: {
+    paddingLeft: SPACING.xl + SPACING.sm,
   },
   inputFocused: {
     borderColor: COLORS.primary,
@@ -190,10 +224,17 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  suggestionEmoji: {
+    fontSize: FONT_SIZES.lg,
+    marginRight: SPACING.sm,
   },
   suggestionText: {
     fontSize: FONT_SIZES.md,
     color: COLORS.text,
+    flex: 1,
   },
   errorText: {
     fontSize: FONT_SIZES.xs,

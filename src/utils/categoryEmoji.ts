@@ -21,7 +21,7 @@ const DEFAULT_EMOJI_MAP: Record<string, string> = {
  * This function can be used with useUserCategories hook to get the actual emoji from Firestore
  */
 export const getCategoryEmoji = (categoryName: string, categories?: Array<{ name: string; emoji?: string }>): string => {
-  if (!categoryName) return '📦';
+  if (!categoryName) return '💰';
   
   // First try to find emoji from provided categories
   if (categories && Array.isArray(categories)) {
@@ -35,6 +35,6 @@ export const getCategoryEmoji = (categoryName: string, categories?: Array<{ name
   
   // Fallback to default emoji map
   const normalizedName = categoryName.trim();
-  return DEFAULT_EMOJI_MAP[normalizedName] || '📦';
+  return DEFAULT_EMOJI_MAP[normalizedName] || '💰';
 };
 
