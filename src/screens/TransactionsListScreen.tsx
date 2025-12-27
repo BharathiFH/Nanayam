@@ -1,103 +1,25 @@
+/**
+ * Transactions List Screen
+ */
 
-import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, Button, Alert, Linking } from 'react-native';
+import React from 'react';
+import { View, Text, FlatList, StyleSheet, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
-import { firestore, auth } from '../services/firebase';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Button, Card, LoadingSpinner } from '../components';
+import { useTransactions } from '../hooks/useTransactions';
+import { deleteTransaction } from '../services/transactionService';
+import { formatCurrency, formatDate } from '../utils/formatters';
+import { COLORS, SPACING, FONT_SIZES } from '../constants';
+import type { RootStackParamList, Transaction } from '../types';
 
-const TransactionsListScreen = () => {
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+const TransactionsListScreen: React.FC = () => {
   const { t } = useTranslation();
-  const navigation = useNavigation();
-  const [transactions, setTransactions] = useState([]);
-
-  useEffect(() => {
-    if (!auth.currentUser) {
-      return;
-    }
-
-    // Try query with orderBy first (requires index)
-    // If it fails, fallback to query without orderBy (no index needed)
-    let unsubscribe: (() => void) | null = null;
-    let hasIndexError = false;
-
-    const tryQueryWithOrderBy = () => {
-      if (!auth.currentUser) return;
-      unsubscribe = (firestore as any)
-        .collection('transactions')
-        .where('userId', '==', auth.currentUser.uid)
-        .orderBy('date', 'desc')
-        .onSnapshot(
-          (snapshot: any) => {
-            if (!snapshot || !snapshot.docs) {
-              console.warn('⚠️ Invalid snapshot received');
-              setTransactions([]);
-              return;
-            }
-            const transactionsData = snapshot.docs.map((doc: any) => ({ id: doc.id, ...doc.data() }));
-            // Sort by date in memory as fallback
-            transactionsData.sort((a: any, b: any) => {
-              const dateA = a.date ? new Date(a.date).getTime() : 0;
-              const dateB = b.date ? new Date(b.date).getTime() : 0;
-              return dateB - dateA; // Descending order
-            });
-            setTransactions(transactionsData);
-            hasIndexError = false;
-          },
-          (error: any) => {
-            // If index error and we haven't tried fallback yet, use fallback query
-            if (error?.code === 'firestore/failed-precondition' && error?.message?.includes('index') && !hasIndexError) {
-              console.warn('⚠️ Index not available, using fallback query (no sorting)');
-              hasIndexError = true;
-              tryQueryWithoutOrderBy();
-            } else {
-              console.error('❌ Firestore snapshot error:', error);
-              setTransactions([]);
-            }
-          }
-        );
-    };
-
-    // Fallback query without orderBy (doesn't require index)
-    const tryQueryWithoutOrderBy = () => {
-      if (!auth.currentUser) return;
-      if (unsubscribe) {
-        unsubscribe();
-      }
-      unsubscribe = (firestore as any)
-        .collection('transactions')
-        .where('userId', '==', auth.currentUser.uid)
-        .onSnapshot(
-          (snapshot: any) => {
-            if (!snapshot || !snapshot.docs) {
-              console.warn('⚠️ Invalid snapshot received');
-              setTransactions([]);
-              return;
-            }
-            const transactionsData = snapshot.docs.map((doc: any) => ({ id: doc.id, ...doc.data() }));
-            // Sort by date in memory (newest first)
-            transactionsData.sort((a: any, b: any) => {
-              const dateA = a.date ? new Date(a.date).getTime() : 0;
-              const dateB = b.date ? new Date(b.date).getTime() : 0;
-              return dateB - dateA; // Descending order
-            });
-            setTransactions(transactionsData);
-          },
-          (error: any) => {
-            console.error('❌ Firestore snapshot error:', error);
-            setTransactions([]);
-          }
-        );
-    };
-
-    // Try with orderBy first
-    tryQueryWithOrderBy();
-
-    return () => {
-      if (unsubscribe) {
-        unsubscribe();
-      }
-    };
-  }, []);
+  const navigation = useNavigation<NavigationProp>();
+  const { transactions, loading, error } = useTransactions();
 
   const handleDelete = (id: string) => {
     Alert.alert(
@@ -110,35 +32,162 @@ const TransactionsListScreen = () => {
         },
         {
           text: 'OK',
-          onPress: () => (firestore as any).collection('transactions').doc(id).delete(),
+          onPress: async () => {
+            try {
+              await deleteTransaction(id);
+            } catch (error) {
+              Alert.alert('Error', 'Failed to delete transaction');
+            }
+          },
         },
       ],
       { cancelable: false }
     );
   };
 
-  const renderItem = ({ item }: { item: any }) => (
-    <View style={{ padding: 10, borderBottomWidth: 1, borderBottomColor: '#ccc' }}>
-      <Text>{item.category}: {item.amount}</Text>
-      <Text>{item.note}</Text>
-      <Button
-        title={t('transactions.editTransaction')}
-        onPress={() => (navigation as any).navigate('AddEditTransaction', { transaction: item })}
-      />
-      <Button
-        title={t('transactions.delete')}
-        onPress={() => handleDelete(item.id)}
+  const renderItem = ({ item }: { item: Transaction }) => (
+    <Card style={styles.transactionCard}>
+      <View style={styles.transactionHeader}>
+        <View style={styles.transactionInfo}>
+          <Text style={styles.category}>{item.category}</Text>
+          <Text style={styles.note}>{item.note || 'No note'}</Text>
+          <Text style={styles.date}>{formatDate(item.date)}</Text>
+        </View>
+        <Text
+          style={[
+            styles.amount,
+            item.type === 'income' ? styles.incomeAmount : styles.expenseAmount,
+          ]}
+        >
+          {item.type === 'income' ? '+' : '-'}
+          {formatCurrency(item.amount)}
+        </Text>
+      </View>
+      <View style={styles.actions}>
+        <Button
+          title={t('transactions.editTransaction')}
+          onPress={() => navigation.navigate('AddEditTransaction', { transaction: item })}
+          variant="outline"
+          style={styles.actionButton}
+        />
+        <Button
+          title={t('transactions.delete')}
+          onPress={() => item.id && handleDelete(item.id)}
+          variant="danger"
+          style={styles.actionButton}
+        />
+      </View>
+    </Card>
+  );
+
+  if (loading) {
+    return <LoadingSpinner />;
+  }
+
+  if (error) {
+    return (
+      <View style={styles.centerContainer}>
+        <Text style={styles.errorText}>Error loading transactions</Text>
+      </View>
+    );
+  }
+
+  if (transactions.length === 0) {
+    return (
+      <View style={styles.centerContainer}>
+        <Text style={styles.emptyText}>No transactions yet</Text>
+        <Button
+          title={t('transactions.addTransaction')}
+          onPress={() => navigation.navigate('AddEditTransaction', { transaction: undefined })}
+          style={styles.addButton}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={transactions}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.id || Math.random().toString()}
+        contentContainerStyle={styles.listContent}
       />
     </View>
   );
-
-  return (
-    <FlatList
-      data={transactions}
-      renderItem={renderItem}
-      keyExtractor={item => item.id}
-    />
-  );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  listContent: {
+    padding: SPACING.md,
+  },
+  transactionCard: {
+    marginBottom: SPACING.md,
+  },
+  transactionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: SPACING.md,
+  },
+  transactionInfo: {
+    flex: 1,
+  },
+  category: {
+    fontSize: FONT_SIZES.lg,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: SPACING.xs,
+  },
+  note: {
+    fontSize: FONT_SIZES.sm,
+    color: COLORS.textSecondary,
+    marginBottom: SPACING.xs,
+  },
+  date: {
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.textSecondary,
+  },
+  amount: {
+    fontSize: FONT_SIZES.lg,
+    fontWeight: 'bold',
+    marginLeft: SPACING.md,
+  },
+  incomeAmount: {
+    color: COLORS.income,
+  },
+  expenseAmount: {
+    color: COLORS.expense,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
+  },
+  actionButton: {
+    flex: 1,
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: SPACING.lg,
+  },
+  emptyText: {
+    fontSize: FONT_SIZES.lg,
+    color: COLORS.textSecondary,
+    marginBottom: SPACING.lg,
+  },
+  addButton: {
+    minWidth: 200,
+  },
+  errorText: {
+    fontSize: FONT_SIZES.md,
+    color: COLORS.error,
+  },
+});
 
 export default TransactionsListScreen;

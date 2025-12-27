@@ -1,84 +1,42 @@
+/**
+ * Settings Screen
+ */
 
 import React from 'react';
-import { View, Button, Alert } from 'react-native';
+import { View, Text, StyleSheet, Alert, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { auth, firestore } from '../services/firebase';
-import i18next, { languageResources } from '../locales/i18n';
 import { useNavigation } from '@react-navigation/native';
-import RNFS from 'react-native-fs';
-import XLSX from 'xlsx';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Button } from '../components';
+import { signOut } from '../services/authService';
+import { exportTransactions } from '../services/exportService';
+import i18next, { languageResources } from '../locales/i18n';
+import { COLORS, SPACING, FONT_SIZES, SUPPORTED_LANGUAGES, EXPORT_FORMATS } from '../constants';
+import type { RootStackParamList } from '../types';
 
-const SettingsScreen = () => {
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+const SettingsScreen: React.FC = () => {
   const { t } = useTranslation();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp>();
 
   const changeLanguage = (lng: string) => {
     i18next.changeLanguage(lng);
   };
 
   const handleExport = async (format: 'xlsx' | 'csv') => {
-    if (!auth.currentUser) {
-      Alert.alert('Error', 'Please login first');
-      return;
-    }
-
     try {
-      if (!firestore || typeof firestore.collection !== 'function') {
-        Alert.alert('Error', 'Firestore is not available');
-        return;
-      }
-
-      const collection = firestore.collection('transactions');
-      const query = (collection as any).where('userId', '==', auth.currentUser.uid);
-      const transactions = await query.get();
-      
-      if (!transactions || !transactions.docs) {
-        Alert.alert('Error', 'Failed to fetch transactions');
-        return;
-      }
-      
-      const data = transactions.docs.map((doc: any) => ({ id: doc.id, ...doc.data() }));
-
-      if (data.length === 0) {
-        Alert.alert('No Data', 'No transactions to export');
-        return;
-      }
-
-      let fileContent, mimeType, fileExtension;
-
-      if (format === 'xlsx') {
-        const ws = XLSX.utils.json_to_sheet(data);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Transactions');
-        const wbout = XLSX.write(wb, { type: 'binary', bookType: 'xlsx' });
-        fileContent = wbout;
-        mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-        fileExtension = '.xlsx';
-      } else {
-        const header = Object.keys(data[0]).join(',') + '\n';
-        const rows = data.map((row: any) => Object.values(row).join(',') + '\n');
-        fileContent = header + rows.join('');
-        mimeType = 'text/csv';
-        fileExtension = '.csv';
-      }
-
-      const path = `${RNFS.DocumentDirectoryPath}/transactions${fileExtension}`;
-
-      await RNFS.writeFile(path, fileContent, format === 'xlsx' ? 'ascii' : 'utf8');
+      const path = await exportTransactions(format);
       Alert.alert('Export Successful', `File saved to ${path}`);
-    } catch (error) {
-      console.error(error);
-      Alert.alert('Export Failed', 'An error occurred during export.');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'An error occurred during export.';
+      Alert.alert('Export Failed', errorMessage);
     }
   };
 
   const handleLogout = async () => {
     try {
-      if (auth && typeof (auth as any).signOut === 'function') {
-        await (auth as any).signOut();
-      } else {
-        Alert.alert('Error', 'Unable to sign out');
-      }
+      await signOut();
     } catch (error) {
       console.error('Logout error:', error);
       Alert.alert('Error', 'Failed to sign out');
@@ -86,15 +44,77 @@ const SettingsScreen = () => {
   };
 
   return (
-    <View style={{ flex: 1, padding: 20 }}>
-      <Button title={t('settings.language') + ': English'} onPress={() => changeLanguage('en')} />
-      <Button title={t('settings.language') + ': Tamil'} onPress={() => changeLanguage('ta')} />
-      <Button title={t('settings.language') + ': Hindi'} onPress={() => changeLanguage('hi')} />
-      <Button title={t('settings.exportToExcel')} onPress={() => handleExport('xlsx')} />
-      <Button title={t('settings.exportToCsv')} onPress={() => handleExport('csv')} />
-      <Button title={t('settings.logout')} onPress={handleLogout} />
-    </View>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{t('settings.language')}</Text>
+        <Button
+          title={`${t('settings.language')}: English`}
+          onPress={() => changeLanguage(SUPPORTED_LANGUAGES.EN)}
+          variant="outline"
+          style={styles.button}
+        />
+        <Button
+          title={`${t('settings.language')}: Tamil`}
+          onPress={() => changeLanguage(SUPPORTED_LANGUAGES.TA)}
+          variant="outline"
+          style={styles.button}
+        />
+        <Button
+          title={`${t('settings.language')}: Hindi`}
+          onPress={() => changeLanguage(SUPPORTED_LANGUAGES.HI)}
+          variant="outline"
+          style={styles.button}
+        />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{t('settings.export')}</Text>
+        <Button
+          title={t('settings.exportToExcel')}
+          onPress={() => handleExport(EXPORT_FORMATS.XLSX)}
+          variant="secondary"
+          style={styles.button}
+        />
+        <Button
+          title={t('settings.exportToCsv')}
+          onPress={() => handleExport(EXPORT_FORMATS.CSV)}
+          variant="secondary"
+          style={styles.button}
+        />
+      </View>
+
+      <View style={styles.section}>
+        <Button
+          title={t('settings.logout')}
+          onPress={handleLogout}
+          variant="danger"
+          style={styles.button}
+        />
+      </View>
+    </ScrollView>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  content: {
+    padding: SPACING.md,
+  },
+  section: {
+    marginBottom: SPACING.xl,
+  },
+  sectionTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontWeight: '600',
+    color: COLORS.text,
+    marginBottom: SPACING.md,
+  },
+  button: {
+    marginBottom: SPACING.md,
+  },
+});
 
 export default SettingsScreen;

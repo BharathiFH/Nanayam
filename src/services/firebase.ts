@@ -3,20 +3,28 @@ import firebase from '@react-native-firebase/app';
 import authModule, { GoogleAuthProvider as FirebaseGoogleAuthProvider } from '@react-native-firebase/auth';
 import firestoreModule from '@react-native-firebase/firestore';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { GOOGLE_WEB_CLIENT_ID } from '../config/firebase';
 
 // Firebase will use google-services.json for Android configuration
 // No need to manually initialize with config in React Native Firebase
-let authInstance = null;
-let firestoreInstance = null;
+let authInstance: any = null;
+let firestoreInstance: any = null;
+let fieldValueInstance: any = null;
 
 try {
   // Firebase is automatically initialized from google-services.json
   // Just get the default app instance
   const app = firebase.app();
-  authInstance = firebase.auth();
   
-  // Initialize Firestore with settings
-  firestoreInstance = firebase.firestore();
+  // Use the imported auth module directly (it's a function that returns the auth instance)
+  authInstance = authModule();
+  
+  // Use the imported firestore module directly (it's a function that returns the firestore instance)
+  firestoreInstance = firestoreModule();
+  
+  // Get FieldValue from the firestore module (it's a static property on the function)
+  // In React Native Firebase, FieldValue is available as a static property on the firestore function
+  fieldValueInstance = firestoreModule.FieldValue || firestoreInstance.FieldValue;
   
   // Enable offline persistence (optional but recommended)
   // firestoreInstance.settings({
@@ -26,14 +34,13 @@ try {
   console.log('✅ Firebase initialized successfully');
   console.log('✅ Auth initialized');
   console.log('✅ Firestore initialized');
-  
-  // Export FieldValue for use in components
-  // FieldValue is accessed via firebase.firestore.FieldValue
   console.log('✅ Firestore FieldValue available');
 } catch (error) {
   console.warn('Firebase initialization warning:', error);
   
   // Create fallback objects to prevent crashes
+  const fallbackFieldValue = { serverTimestamp: () => ({}) };
+  
   authInstance = {
     onAuthStateChanged: () => () => {},
     currentUser: null,
@@ -47,14 +54,22 @@ try {
       doc: () => ({
         get: () => Promise.resolve({ exists: false }),
         set: () => Promise.resolve(),
+        update: () => Promise.resolve(),
+        delete: () => Promise.resolve(),
       }),
       where: () => ({
         get: () => Promise.resolve({ docs: [] }),
         onSnapshot: () => () => {},
+        orderBy: () => ({
+          onSnapshot: () => () => {},
+        }),
       }),
+      add: () => Promise.resolve(),
     }),
-    FieldValue: { serverTimestamp: () => ({}) },
+    FieldValue: fallbackFieldValue,
   };
+  
+  fieldValueInstance = fallbackFieldValue;
   
   console.log('⚠️ Using fallback Firebase instances');
 }
@@ -71,20 +86,6 @@ if (!GoogleAuthProvider) {
 }
 
 // Google Sign-In Configuration
-// Get your Web Client ID from Firebase Console:
-// 1. Go to https://console.firebase.google.com/
-// 2. Select your project: nanayam-a8f60
-// 3. Go to Project Settings → Your apps → Android app
-// 4. Scroll down to "SHA certificate fingerprints"
-// 5. Add your SHA-1: 5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25
-// 6. Go to Google Cloud Console → APIs & Services → Credentials
-// 7. Find or create OAuth 2.0 Client ID (Web application type)
-// 8. Copy the Client ID and paste it below
-// IMPORTANT: Use the Web Client ID (client_type: 3) from google-services.json
-// The Web Client ID should match the one in android/app/google-services.json
-// Current Web Client ID from google-services.json: 349843237756-68n309ffh3dqg7d1u4jdaoqjbk2e987b.apps.googleusercontent.com
-const GOOGLE_WEB_CLIENT_ID = '349843237756-68n309ffh3dqg7d1u4jdaoqjbk2e987b.apps.googleusercontent.com';
-
 try {
   GoogleSignin.configure({
     webClientId: GOOGLE_WEB_CLIENT_ID,
@@ -96,10 +97,37 @@ try {
   console.error('❌ Google Sign-In configuration error:', error);
 }
 
-export const auth = authInstance;
-export const firestore = firestoreInstance;
+// Ensure we always export valid instances (never null)
+export const auth = authInstance || {
+  onAuthStateChanged: () => () => {},
+  currentUser: null,
+  signInWithCredential: () => Promise.resolve({ user: null }),
+  signOut: () => Promise.resolve(),
+};
+
+export const firestore = firestoreInstance || {
+  collection: () => ({
+    doc: () => ({
+      get: () => Promise.resolve({ exists: false }),
+      set: () => Promise.resolve(),
+      update: () => Promise.resolve(),
+      delete: () => Promise.resolve(),
+    }),
+    where: () => ({
+      get: () => Promise.resolve({ docs: [] }),
+      onSnapshot: () => () => {},
+      orderBy: () => ({
+        onSnapshot: () => () => {},
+      }),
+    }),
+    add: () => Promise.resolve(),
+  }),
+};
+
 export const googleSignin = GoogleSignin;
 
 // Export FieldValue for use in components
 // In React Native Firebase, FieldValue is accessed via firebase.firestore.FieldValue
-export const FieldValue = firebase.firestore.FieldValue;
+export const FieldValue = fieldValueInstance || {
+  serverTimestamp: () => ({}),
+};

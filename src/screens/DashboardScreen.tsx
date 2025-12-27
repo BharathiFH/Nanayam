@@ -1,74 +1,130 @@
+/**
+ * Dashboard Screen
+ */
 
-import React, { useState, useEffect } from 'react';
-import { View, Text, Button } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
-import { firestore, auth } from '../services/firebase';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Button, Card, LoadingSpinner } from '../components';
+import { useTransactionStats } from '../hooks/useTransactionStats';
+import { useAuth } from '../hooks/useAuth';
+import { formatCurrency } from '../utils/formatters';
+import { COLORS, SPACING, FONT_SIZES } from '../constants';
+import type { RootStackParamList } from '../types';
 
-const DashboardScreen = () => {
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+const DashboardScreen: React.FC = () => {
   const { t } = useTranslation();
-  const navigation = useNavigation();
-  const [income, setIncome] = useState(0);
-  const [expense, setExpense] = useState(0);
+  const navigation = useNavigation<NavigationProp>();
+  const { loading: authLoading } = useAuth();
+  const { totalIncome, totalExpense, balance, transactionCount } = useTransactionStats();
 
-  useEffect(() => {
-    if (!auth.currentUser) {
-      return;
-    }
-
-    const unsubscribe = firestore
-      .collection('transactions')
-      .where('userId', '==', auth.currentUser.uid)
-      .onSnapshot(
-        snapshot => {
-          if (!snapshot) {
-            console.warn('⚠️ Invalid snapshot received');
-            setIncome(0);
-            setExpense(0);
-            return;
-          }
-          let totalIncome = 0;
-          let totalExpense = 0;
-          snapshot.forEach(doc => {
-            const transaction = doc.data();
-            if (transaction.type === 'income') {
-              totalIncome += transaction.amount || 0;
-            } else {
-              totalExpense += transaction.amount || 0;
-            }
-          });
-          setIncome(totalIncome);
-          setExpense(totalExpense);
-        },
-        error => {
-          console.error('❌ Firestore snapshot error:', error);
-          setIncome(0);
-          setExpense(0);
-        }
-      );
-
-    return () => unsubscribe();
-  }, []);
+  if (authLoading) {
+    return <LoadingSpinner />;
+  }
 
   return (
-    <View style={{ flex: 1, padding: 20 }}>
-      <Text>{t('dashboard.income')}: {income}</Text>
-      <Text>{t('dashboard.expense')}: {expense}</Text>
-      <Text>{t('dashboard.balance')}: {income - expense}</Text>
-      <Button
-        title={t('transactions.addTransaction')}
-        onPress={() => navigation.navigate('AddEditTransaction', { transaction: null })}
-      />
-      <Button
-        title={t('transactions.title')}
-        onPress={() => navigation.navigate('TransactionsList')}
-      />
-      <Button
-        title={t('settings.title')}
-        onPress={() => navigation.navigate('Settings')}
-      />
-    </View>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <Card style={styles.statsCard}>
+        <Text style={styles.label}>{t('dashboard.income')}</Text>
+        <Text style={[styles.amount, styles.incomeAmount]}>
+          {formatCurrency(totalIncome)}
+        </Text>
+      </Card>
+
+      <Card style={styles.statsCard}>
+        <Text style={styles.label}>{t('dashboard.expense')}</Text>
+        <Text style={[styles.amount, styles.expenseAmount]}>
+          {formatCurrency(totalExpense)}
+        </Text>
+      </Card>
+
+      <Card style={[styles.statsCard, styles.balanceCard]}>
+        <Text style={styles.label}>{t('dashboard.balance')}</Text>
+        <Text
+          style={[
+            styles.amount,
+            balance >= 0 ? styles.incomeAmount : styles.expenseAmount,
+          ]}
+        >
+          {formatCurrency(balance)}
+        </Text>
+      </Card>
+
+      <View style={styles.actionsContainer}>
+        <Button
+          title={t('transactions.addTransaction')}
+          onPress={() => navigation.navigate('AddEditTransaction', { transaction: undefined })}
+          style={styles.button}
+        />
+        <Button
+          title={t('transactions.title')}
+          onPress={() => navigation.navigate('TransactionsList')}
+          variant="secondary"
+          style={styles.button}
+        />
+        <Button
+          title={t('settings.title')}
+          onPress={() => navigation.navigate('Settings')}
+          variant="outline"
+          style={styles.button}
+        />
+      </View>
+
+      <Text style={styles.transactionCount}>
+        {transactionCount} {transactionCount === 1 ? 'transaction' : 'transactions'}
+      </Text>
+    </ScrollView>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  content: {
+    padding: SPACING.md,
+  },
+  statsCard: {
+    marginBottom: SPACING.md,
+  },
+  balanceCard: {
+    backgroundColor: COLORS.primary + '10',
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+  },
+  label: {
+    fontSize: FONT_SIZES.sm,
+    color: COLORS.textSecondary,
+    marginBottom: SPACING.xs,
+  },
+  amount: {
+    fontSize: FONT_SIZES.xxl,
+    fontWeight: 'bold',
+  },
+  incomeAmount: {
+    color: COLORS.income,
+  },
+  expenseAmount: {
+    color: COLORS.expense,
+  },
+  actionsContainer: {
+    marginTop: SPACING.lg,
+    gap: SPACING.md,
+  },
+  button: {
+    width: '100%',
+  },
+  transactionCount: {
+    textAlign: 'center',
+    marginTop: SPACING.lg,
+    fontSize: FONT_SIZES.sm,
+    color: COLORS.textSecondary,
+  },
+});
 
 export default DashboardScreen;

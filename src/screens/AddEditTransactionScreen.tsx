@@ -1,116 +1,150 @@
+/**
+ * Add/Edit Transaction Screen
+ */
 
 import React, { useState, useEffect } from 'react';
-import { View, TextInput, Button, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { firestore, auth, FieldValue } from '../services/firebase';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Button, Input } from '../components';
+import { createTransaction, updateTransaction } from '../services/transactionService';
+import { validateTransaction } from '../utils/validators';
+import { COLORS, SPACING, FONT_SIZES, TRANSACTION_TYPES } from '../constants';
+import type { RootStackParamList, Transaction } from '../types';
 
-const AddEditTransactionScreen = () => {
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+type RouteProp = {
+  params?: { transaction?: Transaction };
+};
+
+const AddEditTransactionScreen: React.FC = () => {
   const { t } = useTranslation();
-  const navigation = useNavigation();
-  const route = useRoute();
+  const navigation = useNavigation<NavigationProp>();
+  const route = useRoute<RouteProp>();
   const { transaction } = route.params || {};
 
-  const [type, setType] = useState(transaction ? transaction.type : 'income');
-  const [amount, setAmount] = useState(transaction ? transaction.amount.toString() : '');
-  const [category, setCategory] = useState(transaction ? transaction.category : '');
-  const [note, setNote] = useState(transaction ? transaction.note : '');
-  const [date, setDate] = useState(transaction ? new Date(transaction.date) : new Date());
+  const [type, setType] = useState<Transaction['type']>(
+    transaction?.type || TRANSACTION_TYPES.INCOME
+  );
+  const [amount, setAmount] = useState(transaction?.amount.toString() || '');
+  const [category, setCategory] = useState(transaction?.category || '');
+  const [note, setNote] = useState(transaction?.note || '');
+  const [loading, setLoading] = useState(false);
 
   const handleSave = async () => {
-    if (!auth.currentUser) {
+    const validation = validateTransaction({ amount, category, type });
+    
+    if (!validation.isValid) {
+      Alert.alert('Validation Error', validation.errors.join('\n'));
       return;
     }
 
-    if (!amount || parseFloat(amount) <= 0) {
-      return;
+    try {
+      setLoading(true);
+      const transactionData = {
+        type,
+        amount: parseFloat(amount),
+        category: category.trim(),
+        note: note.trim(),
+        date: transaction?.date ? new Date(transaction.date) : new Date(),
+      };
+
+      if (transaction?.id) {
+        await updateTransaction(transaction.id, transactionData);
+      } else {
+        await createTransaction(transactionData);
+      }
+
+      navigation.goBack();
+    } catch (error) {
+      Alert.alert('Error', 'Failed to save transaction');
+      console.error('Save transaction error:', error);
+    } finally {
+      setLoading(false);
     }
-
-    const transactionData = {
-      type,
-      amount: parseFloat(amount),
-      category,
-      note,
-      date: date.toISOString(),
-      userId: auth.currentUser.uid,
-      updatedAt: FieldValue.serverTimestamp(),
-    };
-
-    if (transaction) {
-      await firestore.collection('transactions').doc(transaction.id).update(transactionData);
-    } else {
-      transactionData.createdAt = FieldValue.serverTimestamp();
-      await firestore.collection('transactions').add(transactionData);
-    }
-
-    navigation.goBack();
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.title}>
         {transaction ? t('transactions.editTransaction') : t('transactions.addTransaction')}
       </Text>
-      
-      <View style={styles.buttonRow}>
+
+      <View style={styles.typeSelector}>
         <Button
           title={t('transactions.income')}
-          onPress={() => setType('income')}
-          color={type === 'income' ? '#4CAF50' : '#ccc'}
+          onPress={() => setType(TRANSACTION_TYPES.INCOME)}
+          variant={type === TRANSACTION_TYPES.INCOME ? 'primary' : 'outline'}
+          style={styles.typeButton}
         />
         <Button
           title={t('transactions.expense')}
-          onPress={() => setType('expense')}
-          color={type === 'expense' ? '#F44336' : '#ccc'}
+          onPress={() => setType(TRANSACTION_TYPES.EXPENSE)}
+          variant={type === TRANSACTION_TYPES.EXPENSE ? 'danger' : 'outline'}
+          style={styles.typeButton}
         />
       </View>
 
-      <TextInput
-        style={styles.input}
+      <Input
+        label={t('transactions.amount')}
         placeholder={t('transactions.amount')}
         value={amount}
         onChangeText={setAmount}
         keyboardType="numeric"
       />
-      <TextInput
-        style={styles.input}
+
+      <Input
+        label={t('transactions.category')}
         placeholder={t('transactions.category')}
         value={category}
         onChangeText={setCategory}
       />
-      <TextInput
-        style={styles.input}
+
+      <Input
+        label={t('transactions.note')}
         placeholder={t('transactions.note')}
         value={note}
         onChangeText={setNote}
         multiline
+        numberOfLines={4}
       />
-      <Button title={t('transactions.save')} onPress={handleSave} />
-    </View>
+
+      <Button
+        title={t('transactions.save')}
+        onPress={handleSave}
+        loading={loading}
+        disabled={loading}
+        style={styles.saveButton}
+      />
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
+    backgroundColor: COLORS.background,
+  },
+  content: {
+    padding: SPACING.md,
   },
   title: {
-    fontSize: 20,
+    fontSize: FONT_SIZES.xl,
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: SPACING.lg,
+    color: COLORS.text,
   },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 5,
-    padding: 10,
-    marginBottom: 10,
-  },
-  buttonRow: {
+  typeSelector: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginBottom: 20,
+    gap: SPACING.md,
+    marginBottom: SPACING.md,
+  },
+  typeButton: {
+    flex: 1,
+  },
+  saveButton: {
+    marginTop: SPACING.md,
   },
 });
 
