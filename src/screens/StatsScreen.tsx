@@ -3,14 +3,17 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { BarChart, PieChart } from 'react-native-chart-kit';
 import { Card } from '../components';
 import { useTransactions } from '../hooks/useTransactions';
 import { useTransactionStats } from '../hooks/useTransactionStats';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import { COLORS, SPACING, FONT_SIZES } from '../constants';
 import type { Transaction } from '../types';
+
+const screenWidth = Dimensions.get('window').width;
 
 type FilterType = 'monthly' | 'yearly' | 'custom';
 
@@ -43,7 +46,29 @@ const StatsScreen: React.FC = () => {
     }
 
     return transactions.filter((tx) => {
-      const txDate = new Date(tx.date);
+      // Convert transaction date to Date object
+      let txDate: Date;
+      if (typeof tx.date === 'string') {
+        txDate = new Date(tx.date);
+      } else if (tx.date instanceof Date) {
+        txDate = tx.date;
+      } else if (tx.date && typeof tx.date === 'object') {
+        const dateObj = tx.date as any;
+        if (dateObj.toDate && typeof dateObj.toDate === 'function') {
+          txDate = dateObj.toDate();
+        } else if (dateObj.seconds) {
+          txDate = new Date(dateObj.seconds * 1000);
+        } else {
+          return false; // Skip invalid dates
+        }
+      } else {
+        return false; // Skip invalid dates
+      }
+      
+      if (isNaN(txDate.getTime())) {
+        return false; // Skip invalid dates
+      }
+      
       return txDate >= startDate && txDate <= endDate;
     });
   }, [transactions, filterType]);
@@ -63,8 +88,165 @@ const StatsScreen: React.FC = () => {
     return { income, expense, balance: income - expense };
   }, [filteredTransactions]);
 
+  // Extended color palette for unique category colors
+  const categoryColors = [
+    COLORS.primary,
+    COLORS.secondary,
+    COLORS.income,
+    COLORS.expense,
+    '#9C27B0', // Purple
+    '#FF5722', // Deep Orange
+    '#00BCD4', // Cyan
+    '#FFC107', // Amber
+    '#4CAF50', // Green
+    '#2196F3', // Blue
+    '#E91E63', // Pink
+    '#FF9800', // Orange
+    '#009688', // Teal
+    '#795548', // Brown
+    '#607D8B', // Blue Grey
+    '#3F51B5', // Indigo
+    '#F44336', // Red
+    '#8BC34A', // Light Green
+    '#FFEB3B', // Yellow
+    '#9E9E9E', // Grey
+  ];
+
+  // Category-based data for charts
+  const categoryData = useMemo(() => {
+    const incomeByCategory: Record<string, number> = {};
+    const expenseByCategory: Record<string, number> = {};
+
+    filteredTransactions.forEach((tx) => {
+      const category = tx.category || 'Uncategorized';
+      if (tx.type === 'income') {
+        incomeByCategory[category] = (incomeByCategory[category] || 0) + (tx.amount || 0);
+      } else {
+        expenseByCategory[category] = (expenseByCategory[category] || 0) + (tx.amount || 0);
+      }
+    });
+
+    // Get all unique categories
+    const allCategories = new Set([
+      ...Object.keys(incomeByCategory),
+      ...Object.keys(expenseByCategory),
+    ]);
+
+    // Prepare data for bar chart (top 8 categories by total amount)
+    const categoryTotals = Array.from(allCategories).map((cat) => ({
+      category: cat,
+      income: incomeByCategory[cat] || 0,
+      expense: expenseByCategory[cat] || 0,
+      total: (incomeByCategory[cat] || 0) + (expenseByCategory[cat] || 0),
+    }));
+
+    categoryTotals.sort((a, b) => b.total - a.total);
+    const topCategories = categoryTotals.slice(0, 8);
+
+    // Calculate totals for percentage calculation
+    const totalExpenses = Object.values(expenseByCategory).reduce((sum, val) => sum + val, 0);
+    const totalIncome = Object.values(incomeByCategory).reduce((sum, val) => sum + val, 0);
+
+    // Prepare pie chart data for expenses with unique colors, percentage, and amount
+    const expenseCategories = Object.entries(expenseByCategory)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+    
+    const expensePieData = expenseCategories.map(([name, value], index) => {
+      const percentage = totalExpenses > 0 ? ((value / totalExpenses) * 100).toFixed(0) : '0';
+      const formattedAmount = formatCurrency(value);
+      const categoryName = name.length > 12 ? name.substring(0, 12) + '...' : name;
+      const displayName = `${categoryName} (${formattedAmount})`;
+      
+      return {
+        name: displayName,
+        amount: value,
+        color: categoryColors[index % categoryColors.length],
+        legendFontColor: COLORS.text,
+        legendFontSize: 11,
+      };
+    });
+
+    // Prepare pie chart data for income with unique colors, percentage, and amount
+    const incomeCategories = Object.entries(incomeByCategory)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+    
+    const incomePieData = incomeCategories.map(([name, value], index) => {
+      const percentage = totalIncome > 0 ? ((value / totalIncome) * 100).toFixed(0) : '0';
+      const formattedAmount = formatCurrency(value);
+      const categoryName = name.length > 12 ? name.substring(0, 12) + '...' : name;
+      const displayName = `${categoryName} (${formattedAmount})`;
+      
+      return {
+        name: displayName,
+        amount: value,
+        color: categoryColors[index % categoryColors.length],
+        legendFontColor: COLORS.text,
+        legendFontSize: 11,
+      };
+    });
+
+    return {
+      incomeByCategory,
+      expenseByCategory,
+      topCategories,
+      expensePieData,
+      incomePieData,
+    };
+  }, [filteredTransactions]);
+
   const renderChartsView = () => {
-    // Simple chart representation - in a full implementation, you'd use a charting library
+    const chartConfig = {
+      backgroundColor: COLORS.surface,
+      backgroundGradientFrom: COLORS.surface,
+      backgroundGradientTo: COLORS.surface,
+      decimalPlaces: 0,
+      color: (opacity = 1) => `rgba(56, 32, 180, ${opacity})`, // Primary color
+      labelColor: (opacity = 1) => `rgba(51, 51, 51, ${opacity})`,
+      style: {
+        borderRadius: 16,
+      },
+      propsForDots: {
+        r: '4',
+        strokeWidth: '2',
+        stroke: COLORS.primary,
+      },
+    };
+
+    // Prepare bar chart data - combine income and expense for comparison
+    const barChartLabels = categoryData.topCategories.map((cat) =>
+      cat.category.length > 8 ? cat.category.substring(0, 8) + '...' : cat.category
+    );
+    
+    // Create separate charts for income and expenses, or combined totals
+    const combinedBarData = {
+      labels: barChartLabels,
+      datasets: [
+        {
+          data: categoryData.topCategories.map((cat) => cat.income + cat.expense),
+        },
+      ],
+    };
+
+    const incomeBarData = {
+      labels: barChartLabels,
+      datasets: [
+        {
+          data: categoryData.topCategories.map((cat) => cat.income),
+        },
+      ],
+    };
+
+    const expenseBarData = {
+      labels: barChartLabels,
+      datasets: [
+        {
+          data: categoryData.topCategories.map((cat) => cat.expense),
+        },
+      ],
+    };
+
     return (
       <View style={styles.chartsContainer}>
         <View style={styles.filterContainer}>
@@ -94,23 +276,140 @@ const StatsScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
 
-        <Card style={styles.chartCard}>
-          <Text style={styles.chartTitle}>Transaction Overview</Text>
-          <View style={styles.chartPlaceholder}>
-            <Text style={styles.chartPlaceholderText}>
-              Chart visualization would appear here
-            </Text>
-            <Text style={styles.chartStatsText}>
-              Income: {formatCurrency(filteredStats.income)}
-            </Text>
-            <Text style={styles.chartStatsText}>
-              Expense: {formatCurrency(filteredStats.expense)}
-            </Text>
-            <Text style={styles.chartStatsText}>
-              Balance: {formatCurrency(filteredStats.balance)}
-            </Text>
+        {/* Summary Stats */}
+        <Card style={styles.summaryStatsCard}>
+          <View style={styles.summaryStatsRow}>
+            <View style={styles.summaryStatItem}>
+              <Text style={styles.summaryStatLabel}>Income</Text>
+              <Text style={[styles.summaryStatValue, styles.incomeAmount]}>
+                {formatCurrency(filteredStats.income)}
+              </Text>
+            </View>
+            <View style={styles.summaryStatItem}>
+              <Text style={styles.summaryStatLabel}>Expense</Text>
+              <Text style={[styles.summaryStatValue, styles.expenseAmount]}>
+                {formatCurrency(filteredStats.expense)}
+              </Text>
+            </View>
+            <View style={styles.summaryStatItem}>
+              <Text style={styles.summaryStatLabel}>Balance</Text>
+              <Text
+                style={[
+                  styles.summaryStatValue,
+                  filteredStats.balance >= 0 ? styles.incomeAmount : styles.expenseAmount,
+                ]}
+              >
+                {formatCurrency(filteredStats.balance)}
+              </Text>
+            </View>
           </View>
         </Card>
+
+        {/* Bar Chart - Total by Category */}
+        {categoryData.topCategories.length > 0 && (
+          <Card style={styles.chartCard}>
+            <Text style={styles.chartTitle}>Total Amount by Category</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <BarChart
+                data={combinedBarData}
+                width={Math.max(screenWidth - SPACING.md * 4, categoryData.topCategories.length * 60)}
+                height={220}
+                chartConfig={{
+                  ...chartConfig,
+                  color: (opacity = 1) => `rgba(56, 32, 180, ${opacity})`, // Primary color
+                }}
+                verticalLabelRotation={30}
+                showValuesOnTopOfBars
+                fromZero
+                yAxisLabel="₹"
+                yAxisSuffix=""
+                style={styles.chart}
+              />
+            </ScrollView>
+          </Card>
+        )}
+
+        {/* Bar Chart - Income by Category */}
+        {categoryData.topCategories.some((cat) => cat.income > 0) && (
+          <Card style={styles.chartCard}>
+            <Text style={styles.chartTitle}>Income by Category</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <BarChart
+                data={incomeBarData}
+                width={Math.max(screenWidth - SPACING.md * 4, categoryData.topCategories.length * 60)}
+                height={220}
+                chartConfig={{
+                  ...chartConfig,
+                  color: (opacity = 1) => `rgba(76, 175, 80, ${opacity})`, // Income color
+                }}
+                verticalLabelRotation={30}
+                showValuesOnTopOfBars
+                fromZero
+                yAxisLabel="₹"
+                yAxisSuffix=""
+                style={styles.chart}
+              />
+            </ScrollView>
+          </Card>
+        )}
+
+        {/* Bar Chart - Expense by Category */}
+        {categoryData.topCategories.some((cat) => cat.expense > 0) && (
+          <Card style={styles.chartCard}>
+            <Text style={styles.chartTitle}>Expense by Category</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <BarChart
+                data={expenseBarData}
+                width={Math.max(screenWidth - SPACING.md * 4, categoryData.topCategories.length * 60)}
+                height={220}
+                chartConfig={{
+                  ...chartConfig,
+                  color: (opacity = 1) => `rgba(244, 67, 54, ${opacity})`, // Expense color
+                }}
+                verticalLabelRotation={30}
+                showValuesOnTopOfBars
+                fromZero
+                yAxisLabel="₹"
+                yAxisSuffix=""
+                style={styles.chart}
+              />
+            </ScrollView>
+          </Card>
+        )}
+
+        {/* Pie Chart - Expenses by Category */}
+        {categoryData.expensePieData.length > 0 && (
+          <Card style={styles.chartCard}>
+            <Text style={styles.chartTitle}>Expenses by Category</Text>
+            <PieChart
+              data={categoryData.expensePieData}
+              width={screenWidth - SPACING.md * 4}
+              height={220}
+              chartConfig={chartConfig}
+              accessor="amount"
+              backgroundColor="transparent"
+              paddingLeft="15"
+              style={styles.chart}
+            />
+          </Card>
+        )}
+
+        {/* Pie Chart - Income by Category */}
+        {categoryData.incomePieData.length > 0 && (
+          <Card style={styles.chartCard}>
+            <Text style={styles.chartTitle}>Income by Category</Text>
+            <PieChart
+              data={categoryData.incomePieData}
+              width={screenWidth - SPACING.md * 4}
+              height={220}
+              chartConfig={chartConfig}
+              accessor="amount"
+              backgroundColor="transparent"
+              paddingLeft="15"
+              style={styles.chart}
+            />
+          </Card>
+        )}
 
         <Card style={styles.transactionsCard}>
           <Text style={styles.sectionTitle}>Recent Transactions</Text>
@@ -252,21 +551,49 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     marginBottom: SPACING.md,
   },
-  chartPlaceholder: {
-    minHeight: 200,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: SPACING.lg,
-  },
-  chartPlaceholderText: {
-    fontSize: FONT_SIZES.md,
-    color: COLORS.textSecondary,
+  summaryStatsCard: {
     marginBottom: SPACING.md,
+    padding: SPACING.md,
   },
-  chartStatsText: {
-    fontSize: FONT_SIZES.md,
+  summaryStatsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  summaryStatItem: {
+    alignItems: 'center',
+  },
+  summaryStatLabel: {
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.textSecondary,
+    marginBottom: SPACING.xs,
+  },
+  summaryStatValue: {
+    fontSize: FONT_SIZES.lg,
+    fontWeight: 'bold',
+  },
+  chart: {
+    marginVertical: SPACING.sm,
+    borderRadius: 16,
+  },
+  chartLegend: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: SPACING.sm,
+    gap: SPACING.md,
+  },
+  legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.xs,
+  },
+  legendColor: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+  },
+  legendText: {
+    fontSize: FONT_SIZES.xs,
     color: COLORS.text,
-    marginTop: SPACING.xs,
   },
   transactionsCard: {
     marginBottom: SPACING.md,
