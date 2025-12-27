@@ -3,10 +3,12 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Dimensions, StyleSheet, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BarChart, PieChart } from 'react-native-chart-kit';
-import { Card } from '../components';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import { Card, Button } from '../components';
 import { useTransactions } from '../hooks/useTransactions';
 import { useTransactionStats } from '../hooks/useTransactionStats';
 import { useFormatCurrency, formatDate } from '../utils/formatters';
@@ -28,25 +30,39 @@ const StatsScreen: React.FC = () => {
   const formatCurrency = useFormatCurrency();
   const { currencySymbol } = useCurrency();
 
+  // Date selection states
+  const now = new Date();
+  const [selectedMonth, setSelectedMonth] = useState<Date>(new Date(now.getFullYear(), now.getMonth(), 1));
+  const [selectedYear, setSelectedYear] = useState<Date>(new Date(now.getFullYear(), 0, 1));
+  const [customStartDate, setCustomStartDate] = useState<Date>(new Date(now.getFullYear(), now.getMonth(), 1));
+  const [customEndDate, setCustomEndDate] = useState<Date>(now);
+  
+  // Date picker visibility states
+  const [showMonthPicker, setShowMonthPicker] = useState(false);
+  const [showYearPicker, setShowYearPicker] = useState(false);
+  const [showStartDatePicker, setShowStartDatePicker] = useState(false);
+  const [showEndDatePicker, setShowEndDatePicker] = useState(false);
+
   const filteredTransactions = useMemo(() => {
-    const now = new Date();
     let startDate: Date;
-    let endDate: Date = now;
+    let endDate: Date;
 
     switch (filterType) {
       case 'monthly':
-        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        startDate = new Date(selectedMonth.getFullYear(), selectedMonth.getMonth(), 1);
+        endDate = new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() + 1, 0, 23, 59, 59, 999);
         break;
       case 'yearly':
-        startDate = new Date(now.getFullYear(), 0, 1);
+        startDate = new Date(selectedYear.getFullYear(), 0, 1);
+        endDate = new Date(selectedYear.getFullYear(), 11, 31, 23, 59, 59, 999);
         break;
       case 'custom':
-        // For custom, we'll show all transactions for now
-        // In a full implementation, you'd add date pickers
-        startDate = new Date(0);
+        startDate = new Date(customStartDate.getFullYear(), customStartDate.getMonth(), customStartDate.getDate(), 0, 0, 0, 0);
+        endDate = new Date(customEndDate.getFullYear(), customEndDate.getMonth(), customEndDate.getDate(), 23, 59, 59, 999);
         break;
       default:
         startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
     }
 
     if (!Array.isArray(transactions)) {
@@ -88,7 +104,7 @@ const StatsScreen: React.FC = () => {
         return false;
       }
     });
-  }, [transactions, filterType]);
+  }, [transactions, filterType, selectedMonth, selectedYear, customStartDate, customEndDate]);
 
   const filteredStats = useMemo(() => {
     let income = 0;
@@ -112,6 +128,19 @@ const StatsScreen: React.FC = () => {
 
     return { income, expense, balance: income - expense };
   }, [filteredTransactions]);
+
+  // Helper functions to format dates for display
+  const formatMonthYear = (date: Date): string => {
+    return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  };
+
+  const formatYear = (date: Date): string => {
+    return date.getFullYear().toString();
+  };
+
+  const formatDateDisplay = (date: Date): string => {
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  };
 
   // Extended color palette for unique category colors
   const categoryColors = [
@@ -329,6 +358,195 @@ const StatsScreen: React.FC = () => {
             </Text>
           </TouchableOpacity>
         </View>
+
+        {/* Date Selection UI */}
+        {filterType === 'monthly' && (
+          <View style={{ marginBottom: SPACING.md }}>
+            <TouchableOpacity
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: SPACING.md,
+                backgroundColor: COLORS.surface,
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: COLORS.border,
+              }}
+              onPress={() => setShowMonthPicker(true)}
+            >
+              <View>
+                <Text style={[globalStyles.textSmall, { color: COLORS.textSecondary, marginBottom: SPACING.xs }]}>
+                  Selected Month
+                </Text>
+                <Text style={[globalStyles.text, { fontWeight: '600' }]}>
+                  {formatMonthYear(selectedMonth)}
+                </Text>
+              </View>
+              <Icon name="calendar-today" size={20} color={COLORS.primary} />
+            </TouchableOpacity>
+            {showMonthPicker && (
+              <DateTimePicker
+                value={selectedMonth}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={(event, date) => {
+                  if (Platform.OS === 'android') {
+                    setShowMonthPicker(false);
+                  }
+                  if (event.type === 'set' && date) {
+                    setSelectedMonth(new Date(date.getFullYear(), date.getMonth(), 1));
+                  }
+                  if (Platform.OS === 'ios' && event.type === 'dismissed') {
+                    setShowMonthPicker(false);
+                  }
+                }}
+                maximumDate={now}
+              />
+            )}
+          </View>
+        )}
+
+        {filterType === 'yearly' && (
+          <View style={{ marginBottom: SPACING.md }}>
+            <TouchableOpacity
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: SPACING.md,
+                backgroundColor: COLORS.surface,
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: COLORS.border,
+              }}
+              onPress={() => setShowYearPicker(true)}
+            >
+              <View>
+                <Text style={[globalStyles.textSmall, { color: COLORS.textSecondary, marginBottom: SPACING.xs }]}>
+                  Selected Year
+                </Text>
+                <Text style={[globalStyles.text, { fontWeight: '600' }]}>
+                  {formatYear(selectedYear)}
+                </Text>
+              </View>
+              <Icon name="calendar-today" size={20} color={COLORS.primary} />
+            </TouchableOpacity>
+            {showYearPicker && (
+              <DateTimePicker
+                value={selectedYear}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={(event, date) => {
+                  if (Platform.OS === 'android') {
+                    setShowYearPicker(false);
+                  }
+                  if (event.type === 'set' && date) {
+                    setSelectedYear(new Date(date.getFullYear(), 0, 1));
+                  }
+                  if (Platform.OS === 'ios' && event.type === 'dismissed') {
+                    setShowYearPicker(false);
+                  }
+                }}
+                maximumDate={now}
+              />
+            )}
+          </View>
+        )}
+
+        {filterType === 'custom' && (
+          <View style={{ marginBottom: SPACING.md, gap: SPACING.sm }}>
+            <TouchableOpacity
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: SPACING.md,
+                backgroundColor: COLORS.surface,
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: COLORS.border,
+              }}
+              onPress={() => setShowStartDatePicker(true)}
+            >
+              <View>
+                <Text style={[globalStyles.textSmall, { color: COLORS.textSecondary, marginBottom: SPACING.xs }]}>
+                  From Date
+                </Text>
+                <Text style={[globalStyles.text, { fontWeight: '600' }]}>
+                  {formatDateDisplay(customStartDate)}
+                </Text>
+              </View>
+              <Icon name="calendar-today" size={20} color={COLORS.primary} />
+            </TouchableOpacity>
+            {showStartDatePicker && (
+              <DateTimePicker
+                value={customStartDate}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={(event, date) => {
+                  if (Platform.OS === 'android') {
+                    setShowStartDatePicker(false);
+                  }
+                  if (event.type === 'set' && date) {
+                    setCustomStartDate(date);
+                  }
+                  if (Platform.OS === 'ios' && event.type === 'dismissed') {
+                    setShowStartDatePicker(false);
+                  }
+                }}
+                maximumDate={customEndDate}
+              />
+            )}
+            <TouchableOpacity
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: SPACING.md,
+                backgroundColor: COLORS.surface,
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: COLORS.border,
+              }}
+              onPress={() => setShowEndDatePicker(true)}
+            >
+              <View>
+                <Text style={[globalStyles.textSmall, { color: COLORS.textSecondary, marginBottom: SPACING.xs }]}>
+                  To Date
+                </Text>
+                <Text style={[globalStyles.text, { fontWeight: '600' }]}>
+                  {formatDateDisplay(customEndDate)}
+                </Text>
+              </View>
+              <Icon name="calendar-today" size={20} color={COLORS.primary} />
+            </TouchableOpacity>
+            {showEndDatePicker && (
+              <DateTimePicker
+                value={customEndDate}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={(event, date) => {
+                  if (Platform.OS === 'android') {
+                    setShowEndDatePicker(false);
+                  }
+                  if (event.type === 'set' && date) {
+                    setCustomEndDate(date);
+                    // Ensure start date is not after end date
+                    if (date < customStartDate) {
+                      setCustomStartDate(date);
+                    }
+                  }
+                  if (Platform.OS === 'ios' && event.type === 'dismissed') {
+                    setShowEndDatePicker(false);
+                  }
+                }}
+                minimumDate={customStartDate}
+                maximumDate={now}
+              />
+            )}
+          </View>
+        )}
 
         {/* Summary Stats */}
         <Card style={globalStyles.summaryStatsCard}>

@@ -168,5 +168,9 @@ export const STRINGS = {
   CURRENCY_CHANGED_MESSAGE: (currencyName: string, symbol: string) => `Currency has been changed to ${currencyName} (${symbol})`,
   CURRENCY: 'Currency',
   FAILED_TO_CHANGE_CURRENCY: 'Failed to change currency. Please try again.',
+  
+  // Transaction Options
+  MORE_OPTIONS: 'More Options',
+  HIDE_OPTIONS: 'Hide Options',
 } as const;
 

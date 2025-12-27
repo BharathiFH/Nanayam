@@ -3,15 +3,18 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Alert } from 'react-native';
+import { View, Text, ScrollView, Alert, TouchableOpacity, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import { Button, Input, CategoryInput } from '../components';
 import { createTransaction, updateTransaction } from '../services/transactionService';
 import { validateTransaction } from '../utils/validators';
-import { TRANSACTION_TYPES, STRINGS } from '../constants';
+import { TRANSACTION_TYPES, STRINGS, COLORS, SPACING } from '../constants';
 import { globalStyles } from '../styles/globalStyles';
+import { formatDate } from '../utils/formatters';
 import type { RootStackParamList, Transaction } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -30,6 +33,38 @@ const AddEditTransactionScreen: React.FC = () => {
   const [category, setCategory] = useState(transaction?.category || '');
   const [note, setNote] = useState(transaction?.note || '');
   const [loading, setLoading] = useState(false);
+  const [showMoreOptions, setShowMoreOptions] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  
+  // Initialize selected date from transaction or use current date
+  const getInitialDate = (): Date => {
+    if (transaction?.date) {
+      try {
+        if (typeof transaction.date === 'string') {
+          const date = new Date(transaction.date);
+          if (!isNaN(date.getTime())) {
+            return date;
+          }
+        } else if (transaction.date instanceof Date) {
+          if (!isNaN(transaction.date.getTime())) {
+            return transaction.date;
+          }
+        } else if (transaction.date && typeof transaction.date === 'object') {
+          const dateObj = transaction.date as any;
+          if (dateObj.toDate && typeof dateObj.toDate === 'function') {
+            return dateObj.toDate();
+          } else if (dateObj.seconds && typeof dateObj.seconds === 'number') {
+            return new Date(dateObj.seconds * 1000 + (dateObj.nanoseconds || 0) / 1000000);
+          }
+        }
+      } catch (error) {
+        console.log('Error parsing transaction date:', error);
+      }
+    }
+    return new Date();
+  };
+
+  const [selectedDate, setSelectedDate] = useState<Date>(getInitialDate());
 
   const handleSave = async () => {
     if (loading) {
@@ -69,34 +104,13 @@ const AddEditTransactionScreen: React.FC = () => {
         throw new Error(STRINGS.NOTE_TOO_LONG);
       }
 
-      // Convert date to ISO string for Firestore (rules require string format)
+      // Convert selected date to ISO string for Firestore (rules require string format)
       let dateValue: string;
       try {
-        if (transaction?.date) {
-          // If editing, use existing date or convert to string
-          if (typeof transaction.date === 'string') {
-            const testDate = new Date(transaction.date);
-            if (isNaN(testDate.getTime())) {
-              throw new Error('Invalid date');
-            }
-            dateValue = transaction.date;
-          } else if (transaction.date instanceof Date) {
-            if (isNaN(transaction.date.getTime())) {
-              throw new Error('Invalid date');
-            }
-            dateValue = transaction.date.toISOString();
-          } else {
-            // Handle Firestore timestamp or other formats
-            const dateObj = new Date(transaction.date);
-            if (isNaN(dateObj.getTime())) {
-              throw new Error('Invalid date');
-            }
-            dateValue = dateObj.toISOString();
-          }
-        } else {
-          // New transaction, use current date
-          dateValue = new Date().toISOString();
+        if (!selectedDate || !(selectedDate instanceof Date) || isNaN(selectedDate.getTime())) {
+          throw new Error('Invalid date');
         }
+        dateValue = selectedDate.toISOString();
       } catch (dateError) {
         console.log('Date conversion error:', dateError);
         dateValue = new Date().toISOString(); // Fallback to current date
@@ -218,6 +232,76 @@ const AddEditTransactionScreen: React.FC = () => {
         numberOfLines={4}
         maxLength={500}
       />
+
+      {/* More Options Toggle */}
+      <TouchableOpacity
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: SPACING.sm,
+          marginTop: SPACING.sm,
+          marginBottom: SPACING.md,
+        }}
+        onPress={() => setShowMoreOptions(!showMoreOptions)}
+        activeOpacity={0.7}
+      >
+        <Text style={[globalStyles.textSmall, { color: COLORS.primary, marginRight: SPACING.xs }]}>
+          {showMoreOptions ? STRINGS.HIDE_OPTIONS : STRINGS.MORE_OPTIONS}
+        </Text>
+        <Icon
+          name={showMoreOptions ? 'expand-less' : 'expand-more'}
+          size={20}
+          color={COLORS.primary}
+        />
+      </TouchableOpacity>
+
+      {/* More Options Section - Date Selection */}
+      {showMoreOptions && (
+        <View style={{ marginBottom: SPACING.md }}>
+          <Text style={[globalStyles.label, { marginBottom: SPACING.xs }]}>
+            {t('transactions.date') || 'Date'}
+          </Text>
+          <TouchableOpacity
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: SPACING.md,
+              backgroundColor: COLORS.surface,
+              borderRadius: 8,
+              borderWidth: 1,
+              borderColor: COLORS.border,
+            }}
+            onPress={() => setShowDatePicker(true)}
+            activeOpacity={0.7}
+          >
+            <Text style={[globalStyles.text, { fontWeight: '500' }]}>
+              {formatDate(selectedDate)}
+            </Text>
+            <Icon name="calendar-today" size={20} color={COLORS.primary} />
+          </TouchableOpacity>
+          {showDatePicker && (
+            <DateTimePicker
+              value={selectedDate}
+              mode="date"
+              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+              onChange={(event, date) => {
+                if (Platform.OS === 'android') {
+                  setShowDatePicker(false);
+                }
+                if (event.type === 'set' && date) {
+                  setSelectedDate(date);
+                }
+                if (Platform.OS === 'ios' && event.type === 'dismissed') {
+                  setShowDatePicker(false);
+                }
+              }}
+              maximumDate={new Date()}
+            />
+          )}
+        </View>
+      )}
 
       <Button
         title={t('transactions.save')}
