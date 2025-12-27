@@ -31,6 +31,12 @@ const SettingsScreen = () => {
       const collection = firestore.collection('transactions');
       const query = (collection as any).where('userId', '==', auth.currentUser.uid);
       const transactions = await query.get();
+      
+      if (!transactions || !transactions.docs) {
+        Alert.alert('Error', 'Failed to fetch transactions');
+        return;
+      }
+      
       const data = transactions.docs.map((doc: any) => ({ id: doc.id, ...doc.data() }));
 
       if (data.length === 0) {

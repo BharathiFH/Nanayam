@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { View, TextInput, Button, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { firestore, auth } from '../services/firebase';
+import { firestore, auth, FieldValue } from '../services/firebase';
 
 const AddEditTransactionScreen = () => {
   const { t } = useTranslation();
@@ -33,13 +33,13 @@ const AddEditTransactionScreen = () => {
       note,
       date: date.toISOString(),
       userId: auth.currentUser.uid,
-      updatedAt: firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     };
 
     if (transaction) {
       await firestore.collection('transactions').doc(transaction.id).update(transactionData);
     } else {
-      transactionData.createdAt = firestore.FieldValue.serverTimestamp();
+      transactionData.createdAt = FieldValue.serverTimestamp();
       await firestore.collection('transactions').add(transactionData);
     }
 

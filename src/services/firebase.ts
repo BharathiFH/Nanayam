@@ -1,7 +1,7 @@
 
 import firebase from '@react-native-firebase/app';
 import authModule, { GoogleAuthProvider as FirebaseGoogleAuthProvider } from '@react-native-firebase/auth';
-import '@react-native-firebase/firestore';
+import firestoreModule from '@react-native-firebase/firestore';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 // Firebase will use google-services.json for Android configuration
@@ -26,6 +26,10 @@ try {
   console.log('✅ Firebase initialized successfully');
   console.log('✅ Auth initialized');
   console.log('✅ Firestore initialized');
+  
+  // Export FieldValue for use in components
+  // FieldValue is accessed via firebase.firestore.FieldValue
+  console.log('✅ Firestore FieldValue available');
 } catch (error) {
   console.warn('Firebase initialization warning:', error);
   
@@ -95,3 +99,7 @@ try {
 export const auth = authInstance;
 export const firestore = firestoreInstance;
 export const googleSignin = GoogleSignin;
+
+// Export FieldValue for use in components
+// In React Native Firebase, FieldValue is accessed via firebase.firestore.FieldValue
+export const FieldValue = firebase.firestore.FieldValue;

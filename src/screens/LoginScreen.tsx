@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { View, Button, Text, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { auth, googleSignin, firestore, GoogleAuthProvider } from '../services/firebase';
+import { auth, googleSignin, firestore, GoogleAuthProvider, FieldValue } from '../services/firebase';
 
 const LoginScreen = () => {
   const { t } = useTranslation();
@@ -67,7 +67,7 @@ const LoginScreen = () => {
             name: user.displayName,
             email: user.email,
             photoURL: user.photoURL,
-            createdAt: (firestore as any).FieldValue.serverTimestamp(),
+            createdAt: FieldValue.serverTimestamp(),
           });
           console.log('✅ User document created in Firestore');
         } else {

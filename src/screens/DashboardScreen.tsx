@@ -19,20 +19,33 @@ const DashboardScreen = () => {
     const unsubscribe = firestore
       .collection('transactions')
       .where('userId', '==', auth.currentUser.uid)
-      .onSnapshot(snapshot => {
-        let totalIncome = 0;
-        let totalExpense = 0;
-        snapshot.forEach(doc => {
-          const transaction = doc.data();
-          if (transaction.type === 'income') {
-            totalIncome += transaction.amount || 0;
-          } else {
-            totalExpense += transaction.amount || 0;
+      .onSnapshot(
+        snapshot => {
+          if (!snapshot) {
+            console.warn('⚠️ Invalid snapshot received');
+            setIncome(0);
+            setExpense(0);
+            return;
           }
-        });
-        setIncome(totalIncome);
-        setExpense(totalExpense);
-      });
+          let totalIncome = 0;
+          let totalExpense = 0;
+          snapshot.forEach(doc => {
+            const transaction = doc.data();
+            if (transaction.type === 'income') {
+              totalIncome += transaction.amount || 0;
+            } else {
+              totalExpense += transaction.amount || 0;
+            }
+          });
+          setIncome(totalIncome);
+          setExpense(totalExpense);
+        },
+        error => {
+          console.error('❌ Firestore snapshot error:', error);
+          setIncome(0);
+          setExpense(0);
+        }
+      );
 
     return () => unsubscribe();
   }, []);
