@@ -50,6 +50,14 @@ export const signInWithGoogle = async (): Promise<User> => {
             photoURL: firebaseUser.photoURL || null,
             createdAt: FieldValue.serverTimestamp(),
           });
+
+          // Initialize default categories for new user
+          try {
+            const { initializeDefaultCategories } = await import('./categoryService');
+            await initializeDefaultCategories();
+          } catch (categoryError) {
+            console.log('Error initializing categories (non-blocking):', categoryError);
+          }
         }
       }
     } catch (firestoreError: any) {

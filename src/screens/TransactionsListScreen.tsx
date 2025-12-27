@@ -10,9 +10,11 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { Button, Card, LoadingSpinner } from '../components';
 import { useTransactions } from '../hooks/useTransactions';
+import { useUserCategories } from '../hooks/useUserCategories';
 import { useFormatCurrency, formatDate } from '../utils/formatters';
+import { getCategoryEmoji } from '../utils/categoryEmoji';
 import { globalStyles } from '../styles/globalStyles';
-import { STRINGS, SPACING } from '../constants';
+import { STRINGS, SPACING, COLORS } from '../constants';
 import type { RootStackParamList, Transaction } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -21,6 +23,7 @@ const TransactionsListScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const { transactions, loading, error } = useTransactions();
+  const { categories } = useUserCategories();
   const formatCurrency = useFormatCurrency();
 
 
@@ -77,7 +80,12 @@ const TransactionsListScreen: React.FC = () => {
                   />
                 </View>
                 <View style={globalStyles.transactionInfo}>
-                  <Text style={globalStyles.category}>{safeCategory}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Text style={{ fontSize: 20, marginRight: SPACING.xs }}>
+                      {getCategoryEmoji(safeCategory, categories)}
+                    </Text>
+                    <Text style={globalStyles.category}>{safeCategory}</Text>
+                  </View>
                   {safeNote ? (
                     <Text style={globalStyles.note} numberOfLines={1}>{safeNote}</Text>
                   ) : null}

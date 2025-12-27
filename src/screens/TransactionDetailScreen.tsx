@@ -10,9 +10,11 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { Button, Card } from '../components';
 import { deleteTransaction } from '../services/transactionService';
+import { useUserCategories } from '../hooks/useUserCategories';
 import { useFormatCurrency, formatDate } from '../utils/formatters';
+import { getCategoryEmoji } from '../utils/categoryEmoji';
 import { globalStyles } from '../styles/globalStyles';
-import { STRINGS, COLORS, SPACING } from '../constants';
+import { STRINGS, COLORS, SPACING, FONT_SIZES } from '../constants';
 import type { RootStackParamList, Transaction } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -23,6 +25,7 @@ const TransactionDetailScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<TransactionDetailRouteProp>();
   const { transaction } = route.params || {};
+  const { categories } = useUserCategories();
   const formatCurrency = useFormatCurrency();
 
   if (!transaction) {
@@ -129,9 +132,14 @@ const TransactionDetailScreen: React.FC = () => {
               />
             </View>
             <View style={globalStyles.transactionInfo}>
-              <Text style={[globalStyles.category, { fontSize: 24, marginBottom: SPACING.sm }]}>
-                {safeCategory}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: SPACING.sm }}>
+                <Text style={{ fontSize: 32, marginRight: SPACING.sm }}>
+                  {getCategoryEmoji(safeCategory, categories)}
+                </Text>
+                <Text style={[globalStyles.category, { fontSize: 24 }]}>
+                  {safeCategory}
+                </Text>
+              </View>
               <Text
                 style={[
                   globalStyles.amountLarge,
@@ -163,7 +171,12 @@ const TransactionDetailScreen: React.FC = () => {
             <Icon name="category" size={20} color={COLORS.textSecondary} />
             <Text style={globalStyles.detailLabel}>Category</Text>
           </View>
-          <Text style={globalStyles.detailValue}>{safeCategory}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', flex: 2 }}>
+            <Text style={{ fontSize: 24, marginRight: SPACING.sm }}>
+              {getCategoryEmoji(safeCategory, categories)}
+            </Text>
+            <Text style={globalStyles.detailValue}>{safeCategory}</Text>
+          </View>
         </View>
 
         <View style={globalStyles.detailRow}>

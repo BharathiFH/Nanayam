@@ -183,6 +183,21 @@ const SettingsScreen: React.FC = () => {
         </Text>
 
         <SettingsOption
+          icon="category"
+          title="Categories"
+          subtitle="Manage your transaction categories"
+          onPress={() => {
+            try {
+              if (navigation && navigation.navigate) {
+                navigation.navigate('CategorySettings');
+              }
+            } catch (error) {
+              console.log('Navigation error:', error);
+            }
+          }}
+        />
+
+        <SettingsOption
           icon="attach-money"
           title={STRINGS.CURRENCY}
           subtitle={`${currency.symbol} ${currency.name} (${currency.code})`}

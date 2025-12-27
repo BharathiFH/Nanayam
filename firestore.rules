@@ -26,6 +26,24 @@ service cloud.firestore {
       allow delete: if isOwner(userId);
     }
     
+    // Categories collection
+    // Users can only read and write their own categories
+    match /categories/{categoryId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() 
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.keys().hasAll(['name', 'userId', 'isDefault'])
+                    && request.resource.data.name is string
+                    && request.resource.data.isDefault is bool;
+      allow update: if isAuthenticated() 
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt']);
+      allow delete: if isAuthenticated() 
+                    && resource.data.userId == request.auth.uid
+                    && resource.data.isDefault == false;
+    }
+    
     // Transactions collection
     // Users can only read and write their own transactions
     match /transactions/{transactionId} {

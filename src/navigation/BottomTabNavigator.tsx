@@ -14,6 +14,7 @@ import TransactionDetailScreen from '../screens/TransactionDetailScreen';
 import StatsScreen from '../screens/StatsScreen';
 import AccountScreen from '../screens/AccountScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import CategorySettingsScreen from '../screens/CategorySettingsScreen';
 import CurrencySettingsScreen from '../screens/CurrencySettingsScreen';
 import LanguageSettingsScreen from '../screens/LanguageSettingsScreen';
 import ExportDataScreen from '../screens/ExportDataScreen';
@@ -63,6 +64,11 @@ const SettingsStack = () => {
           headerShown: true, 
           title: STRINGS.SETTINGS 
         })}
+      />
+      <Stack.Screen
+        name="CategorySettings"
+        component={CategorySettingsScreen}
+        options={{ headerShown: true, title: 'Categories' }}
       />
       <Stack.Screen
         name="CurrencySettings"
