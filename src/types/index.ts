@@ -30,6 +30,10 @@ export interface NavigationParams {
   TransactionsList: undefined;
   AddEditTransaction: { transaction?: Transaction } | undefined;
   Settings: undefined;
+  CurrencySettings: undefined;
+  LanguageSettings: undefined;
+  ExportData: undefined;
+  Backup: undefined;
   Stats: undefined;
   Account: undefined;
   Login: undefined;

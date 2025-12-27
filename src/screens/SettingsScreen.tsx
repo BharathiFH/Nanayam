@@ -1,125 +1,82 @@
 /**
- * Settings Screen
+ * Main Settings Screen - Simplified with navigation to sub-screens
  */
 
 import React from 'react';
-import { View, Text, Alert, ScrollView } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert, Image } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Button } from '../components';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useAuth } from '../hooks/useAuth';
 import { signOut } from '../services/authService';
-import { exportTransactions } from '../services/exportService';
-import i18next, { languageResources } from '../locales/i18n';
-import { SUPPORTED_LANGUAGES, EXPORT_FORMATS, STRINGS, CURRENCIES } from '../constants';
 import { globalStyles } from '../styles/globalStyles';
+import { STRINGS, COLORS, SPACING, FONT_SIZES } from '../constants';
 import { useCurrency } from '../context/CurrencyContext';
+import i18next from '../locales/i18n';
 import type { RootStackParamList } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+interface SettingsOptionProps {
+  icon: string;
+  title: string;
+  subtitle?: string;
+  onPress: () => void;
+  showChevron?: boolean;
+}
+
+const SettingsOption: React.FC<SettingsOptionProps> = ({
+  icon,
+  title,
+  subtitle,
+  onPress,
+  showChevron = true,
+}) => {
+  return (
+    <TouchableOpacity
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        padding: SPACING.md,
+        backgroundColor: COLORS.surface,
+        borderRadius: 8,
+        marginBottom: SPACING.sm,
+      }}
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          backgroundColor: COLORS.primary + '20',
+          justifyContent: 'center',
+          alignItems: 'center',
+          marginRight: SPACING.md,
+        }}
+      >
+        <Icon name={icon} size={24} color={COLORS.primary} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={[globalStyles.text, { fontWeight: '600' }]}>{title}</Text>
+        {subtitle && (
+          <Text style={[globalStyles.textSmall, { marginTop: SPACING.xs }]}>{subtitle}</Text>
+        )}
+      </View>
+      {showChevron && (
+        <Icon name="chevron-right" size={24} color={COLORS.textSecondary} />
+      )}
+    </TouchableOpacity>
+  );
+};
 
 const SettingsScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const { user } = useAuth();
-  const { currency, setCurrency } = useCurrency();
-
-  const changeLanguage = (lng: string) => {
-    try {
-      if (!lng || typeof lng !== 'string') {
-        console.log('Invalid language code');
-        return;
-      }
-
-      i18next.changeLanguage(lng);
-      const languageName = lng === 'en' ? STRINGS.LANGUAGE_ENGLISH : lng === 'ta' ? STRINGS.LANGUAGE_TAMIL : lng === 'hi' ? STRINGS.LANGUAGE_HINDI : lng;
-      try {
-        Alert.alert(STRINGS.LANGUAGE_CHANGED, STRINGS.LANGUAGE_CHANGED_MESSAGE(languageName));
-      } catch (alertError) {
-        console.log('Error showing language change alert:', alertError);
-      }
-    } catch (error) {
-      console.log('Error changing language:', error);
-    }
-  };
-
-  const changeCurrency = async (currencyCode: keyof typeof CURRENCIES) => {
-    try {
-      await setCurrency(currencyCode);
-      const currencyName = CURRENCIES[currencyCode].name;
-      const currencySymbol = CURRENCIES[currencyCode].symbol;
-      try {
-        Alert.alert(STRINGS.CURRENCY_CHANGED, STRINGS.CURRENCY_CHANGED_MESSAGE(currencyName, currencySymbol));
-      } catch (alertError) {
-        console.log('Error showing currency change alert:', alertError);
-      }
-    } catch (error) {
-      console.log('Error changing currency:', error);
-      try {
-        Alert.alert(STRINGS.SIGN_IN_ERROR, STRINGS.FAILED_TO_CHANGE_CURRENCY);
-      } catch (alertError) {
-        console.log('Error showing currency error alert:', alertError);
-      }
-    }
-  };
-
-  const handleExport = async (format: 'xlsx' | 'csv') => {
-    try {
-      if (!format || !['xlsx', 'csv'].includes(format)) {
-        throw new Error('Invalid export format');
-      }
-
-      const path = await exportTransactions(format);
-      if (!path || typeof path !== 'string') {
-        throw new Error('Invalid file path returned');
-      }
-
-      try {
-        Alert.alert(STRINGS.EXPORT_SUCCESSFUL, STRINGS.EXPORT_SUCCESS_MESSAGE(path));
-      } catch (alertError) {
-        console.log('Error showing export success alert:', alertError);
-      }
-    } catch (error: unknown) {
-      console.log('Export error:', error);
-      const errorMessage = error instanceof Error ? error.message : STRINGS.AN_ERROR_OCCURRED_DURING_EXPORT;
-      try {
-        Alert.alert(STRINGS.EXPORT_FAILED, errorMessage);
-      } catch (alertError) {
-        console.log('Error showing export error alert:', alertError);
-      }
-    }
-  };
-
-  const handleBackupToDrive = async () => {
-    try {
-      // Export to Excel first
-      const path = await exportTransactions('xlsx');
-      if (!path || typeof path !== 'string') {
-        throw new Error('Invalid file path returned');
-      }
-
-      // In a full implementation, you would upload this file to Google Drive
-      // For now, we'll show a message that the feature is coming soon
-      try {
-        Alert.alert(
-          STRINGS.BACKUP_TO_GOOGLE_DRIVE,
-          STRINGS.BACKUP_SUCCESS_MESSAGE,
-          [{ text: STRINGS.OK }]
-        );
-      } catch (alertError) {
-        console.log('Error showing backup alert:', alertError);
-      }
-    } catch (error: unknown) {
-      console.log('Backup error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'An error occurred during backup.';
-      try {
-        Alert.alert('Backup Failed', errorMessage);
-      } catch (alertError) {
-        console.log('Error showing backup error alert:', alertError);
-      }
-    }
-  };
+  const { currency } = useCurrency();
 
   const handleLogout = async () => {
     try {
@@ -155,80 +112,145 @@ const SettingsScreen: React.FC = () => {
     }
   };
 
+  const getLanguageName = (code: string) => {
+    return code === 'en' ? STRINGS.LANGUAGE_ENGLISH : code === 'ta' ? STRINGS.LANGUAGE_TAMIL : code === 'hi' ? STRINGS.LANGUAGE_HINDI : code;
+  };
+
+  // Get first character of first name for avatar
+  const getInitials = (name: string | null | undefined): string => {
+    if (!name || typeof name !== 'string' || name.trim() === '') {
+      return STRINGS.USER.charAt(0).toUpperCase();
+    }
+    const trimmedName = name.trim();
+    const firstChar = trimmedName.charAt(0).toUpperCase();
+    return firstChar;
+  };
+
+  const userName = user?.name || STRINGS.USER;
+  const userInitial = getInitials(user?.name);
+
   return (
     <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
+      {/* User Info Section */}
       <View style={globalStyles.userSection}>
-        <Text style={globalStyles.userName}>{user?.name || STRINGS.USER}</Text>
-        {user?.email && <Text style={globalStyles.userEmail}>{user.email}</Text>}
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: SPACING.md }}>
+          {user?.photoURL ? (
+            <Image
+              source={{ uri: user.photoURL }}
+              style={{
+                width: 64,
+                height: 64,
+                borderRadius: 32,
+                marginRight: SPACING.md,
+                backgroundColor: COLORS.border,
+              }}
+              resizeMode="cover"
+            />
+          ) : (
+            <View
+              style={{
+                width: 64,
+                height: 64,
+                borderRadius: 32,
+                backgroundColor: COLORS.primary,
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginRight: SPACING.md,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: FONT_SIZES.xxl,
+                  fontWeight: 'bold',
+                  color: '#FFFFFF',
+                }}
+              >
+                {userInitial}
+              </Text>
+            </View>
+          )}
+          <View style={{ flex: 1 }}>
+            <Text style={globalStyles.userName}>{userName}</Text>
+            {user?.email && <Text style={globalStyles.userEmail}>{user.email}</Text>}
+          </View>
+        </View>
       </View>
 
+      {/* Settings Options */}
       <View style={globalStyles.section}>
-        <Text style={globalStyles.sectionTitle}>{STRINGS.CURRENCY}</Text>
-        {Object.entries(CURRENCIES).map(([code, curr]) => (
-          <Button
-            key={code}
-            title={`${curr.symbol} ${curr.name} (${curr.code})${currency.code === code ? ' ✓' : ''}`}
-            onPress={() => changeCurrency(code as keyof typeof CURRENCIES)}
-            variant={currency.code === code ? 'primary' : 'outline'}
-            style={globalStyles.buttonMargin}
-          />
-        ))}
+        <Text style={[globalStyles.sectionTitle, { marginBottom: SPACING.md }]}>
+          {t('settings.title') || STRINGS.SETTINGS}
+        </Text>
+
+        <SettingsOption
+          icon="attach-money"
+          title={STRINGS.CURRENCY}
+          subtitle={`${currency.symbol} ${currency.name} (${currency.code})`}
+          onPress={() => {
+            try {
+              if (navigation && navigation.navigate) {
+                navigation.navigate('CurrencySettings');
+              }
+            } catch (error) {
+              console.log('Navigation error:', error);
+            }
+          }}
+        />
+
+        <SettingsOption
+          icon="language"
+          title={t('settings.language') || 'Language'}
+          subtitle={getLanguageName(i18next.language || 'en')}
+          onPress={() => {
+            try {
+              if (navigation && navigation.navigate) {
+                navigation.navigate('LanguageSettings');
+              }
+            } catch (error) {
+              console.log('Navigation error:', error);
+            }
+          }}
+        />
+
+        <SettingsOption
+          icon="file-download"
+          title={t('settings.export') || 'Export Data'}
+          subtitle="Download your transactions"
+          onPress={() => {
+            try {
+              if (navigation && navigation.navigate) {
+                navigation.navigate('ExportData');
+              }
+            } catch (error) {
+              console.log('Navigation error:', error);
+            }
+          }}
+        />
+
+        <SettingsOption
+          icon="cloud-upload"
+          title={STRINGS.BACKUP}
+          subtitle={t('settings.uploadToGoogleDrive') || 'Backup to Google Drive'}
+          onPress={() => {
+            try {
+              if (navigation && navigation.navigate) {
+                navigation.navigate('Backup');
+              }
+            } catch (error) {
+              console.log('Navigation error:', error);
+            }
+          }}
+        />
       </View>
 
-      <View style={globalStyles.section}>
-        <Text style={globalStyles.sectionTitle}>{t('settings.language')}</Text>
-        <Button
-          title={`${t('settings.language')}: ${STRINGS.LANGUAGE_ENGLISH}`}
-          onPress={() => changeLanguage(SUPPORTED_LANGUAGES.EN)}
-          variant="outline"
-          style={globalStyles.buttonMargin}
-        />
-        <Button
-          title={`${t('settings.language')}: ${STRINGS.LANGUAGE_TAMIL}`}
-          onPress={() => changeLanguage(SUPPORTED_LANGUAGES.TA)}
-          variant="outline"
-          style={globalStyles.buttonMargin}
-        />
-        <Button
-          title={`${t('settings.language')}: ${STRINGS.LANGUAGE_HINDI}`}
-          onPress={() => changeLanguage(SUPPORTED_LANGUAGES.HI)}
-          variant="outline"
-          style={globalStyles.buttonMargin}
-        />
-      </View>
-
-      <View style={globalStyles.section}>
-        <Text style={globalStyles.sectionTitle}>{t('settings.export')}</Text>
-        <Button
-          title={t('settings.exportToExcel')}
-          onPress={() => handleExport(EXPORT_FORMATS.XLSX)}
-          variant="secondary"
-          style={globalStyles.buttonMargin}
-        />
-        <Button
-          title={t('settings.exportToCsv')}
-          onPress={() => handleExport(EXPORT_FORMATS.CSV)}
-          variant="secondary"
-          style={globalStyles.buttonMargin}
-        />
-      </View>
-
-      <View style={globalStyles.section}>
-        <Text style={globalStyles.sectionTitle}>{STRINGS.BACKUP}</Text>
-        <Button
-          title={t('settings.uploadToGoogleDrive')}
-          onPress={handleBackupToDrive}
-          variant="secondary"
-          style={globalStyles.buttonMargin}
-        />
-      </View>
-
-      <View style={globalStyles.section}>
-        <Button
-          title={t('settings.logout')}
+      {/* Logout Section */}
+      <View style={[globalStyles.section, { marginTop: SPACING.lg }]}>
+        <SettingsOption
+          icon="logout"
+          title={t('settings.logout') || STRINGS.LOGOUT}
+          subtitle="Sign out of your account"
           onPress={handleLogout}
-          variant="danger"
-          style={globalStyles.buttonMargin}
+          showChevron={false}
         />
       </View>
     </ScrollView>

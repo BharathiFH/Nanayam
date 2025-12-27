@@ -13,6 +13,10 @@ import TransactionsListScreen from '../screens/TransactionsListScreen';
 import StatsScreen from '../screens/StatsScreen';
 import AccountScreen from '../screens/AccountScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import CurrencySettingsScreen from '../screens/CurrencySettingsScreen';
+import LanguageSettingsScreen from '../screens/LanguageSettingsScreen';
+import ExportDataScreen from '../screens/ExportDataScreen';
+import BackupScreen from '../screens/BackupScreen';
 
 // Stack Navigator for nested screens
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -37,6 +41,42 @@ const TransactionsStack = () => {
         options={({ route }) => ({
           title: route.params?.transaction ? STRINGS.EDIT_TRANSACTION : STRINGS.ADD_TRANSACTION,
         })}
+      />
+    </Stack.Navigator>
+  );
+};
+
+// Settings Stack (includes Settings and sub-settings screens)
+const SettingsStack = () => {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={({ route }) => ({ 
+          headerShown: true, 
+          title: STRINGS.SETTINGS 
+        })}
+      />
+      <Stack.Screen
+        name="CurrencySettings"
+        component={CurrencySettingsScreen}
+        options={{ headerShown: true, title: STRINGS.CURRENCY }}
+      />
+      <Stack.Screen
+        name="LanguageSettings"
+        component={LanguageSettingsScreen}
+        options={{ headerShown: true, title: 'Language' }}
+      />
+      <Stack.Screen
+        name="ExportData"
+        component={ExportDataScreen}
+        options={{ headerShown: true, title: 'Export Data' }}
+      />
+      <Stack.Screen
+        name="Backup"
+        component={BackupScreen}
+        options={{ headerShown: true, title: STRINGS.BACKUP }}
       />
     </Stack.Navigator>
   );
@@ -97,14 +137,13 @@ export const BottomTabNavigator: React.FC = () => {
       />
       <Tab.Screen
         name="Settings"
-        component={SettingsScreen}
+        component={SettingsStack}
         options={{
           tabBarLabel: t('settings.title'),
           tabBarIcon: ({ color, size }) => (
             <Icon name="settings" size={size} color={color} />
           ),
-          headerShown: true,
-          title: t('settings.title'),
+          headerShown: false,
         }}
       />
     </Tab.Navigator>

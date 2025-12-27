@@ -359,6 +359,40 @@ const StatsScreen: React.FC = () => {
           </View>
         </Card>
 
+        {/* Pie Chart - Expenses by Category */}
+        {categoryData.expensePieData && categoryData.expensePieData.length > 0 && (
+          <Card style={globalStyles.chartCard}>
+            <Text style={globalStyles.chartTitle}>{STRINGS.EXPENSES_BY_CATEGORY}</Text>
+            <PieChart
+              data={categoryData.expensePieData}
+              width={screenWidth - SPACING.md * 4}
+              height={220}
+              chartConfig={chartConfig}
+              accessor="amount"
+              backgroundColor="transparent"
+              paddingLeft="15"
+              style={globalStyles.chart}
+            />
+          </Card>
+        )}
+
+        {/* Pie Chart - Income by Category */}
+        {categoryData.incomePieData && categoryData.incomePieData.length > 0 && (
+          <Card style={globalStyles.chartCard}>
+            <Text style={globalStyles.chartTitle}>{STRINGS.INCOME_BY_CATEGORY}</Text>
+            <PieChart
+              data={categoryData.incomePieData}
+              width={screenWidth - SPACING.md * 4}
+              height={220}
+              chartConfig={chartConfig}
+              accessor="amount"
+              backgroundColor="transparent"
+              paddingLeft="15"
+              style={globalStyles.chart}
+            />
+          </Card>
+        )}
+
         {/* Bar Chart - Total by Category */}
         {categoryData.topCategories.length > 0 && combinedBarData?.labels && combinedBarData?.datasets && (
           <Card style={globalStyles.chartCard}>
@@ -428,40 +462,6 @@ const StatsScreen: React.FC = () => {
                 style={globalStyles.chart}
               />
             </ScrollView>
-          </Card>
-        )}
-
-        {/* Pie Chart - Expenses by Category */}
-        {categoryData.expensePieData && categoryData.expensePieData.length > 0 && (
-          <Card style={globalStyles.chartCard}>
-            <Text style={globalStyles.chartTitle}>{STRINGS.EXPENSES_BY_CATEGORY}</Text>
-            <PieChart
-              data={categoryData.expensePieData}
-              width={screenWidth - SPACING.md * 4}
-              height={220}
-              chartConfig={chartConfig}
-              accessor="amount"
-              backgroundColor="transparent"
-              paddingLeft="15"
-              style={globalStyles.chart}
-            />
-          </Card>
-        )}
-
-        {/* Pie Chart - Income by Category */}
-        {categoryData.incomePieData && categoryData.incomePieData.length > 0 && (
-          <Card style={globalStyles.chartCard}>
-            <Text style={globalStyles.chartTitle}>{STRINGS.INCOME_BY_CATEGORY}</Text>
-            <PieChart
-              data={categoryData.incomePieData}
-              width={screenWidth - SPACING.md * 4}
-              height={220}
-              chartConfig={chartConfig}
-              accessor="amount"
-              backgroundColor="transparent"
-              paddingLeft="15"
-              style={globalStyles.chart}
-            />
           </Card>
         )}
 
