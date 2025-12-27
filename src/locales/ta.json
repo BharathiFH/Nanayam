@@ -1,0 +1,60 @@
+
+{
+  "appName": "நாணயம்",
+  "slogan": "ஒருமைப்பாட்டுடன் நிர்வகிக்கவும்.",
+  "login": {
+    "signInWithGoogle": "Google மூலம் உள்நுழையவும்"
+  },
+  "dashboard": {
+    "title": "முதன்மை பக்கம்",
+    "income": "வருமானம்",
+    "expense": "செலவு",
+    "balance": "மீதி"
+  },
+  "transactions": {
+    "title": "பரிவர்த்தனைகள்",
+    "addTransaction": "பரிவர்த்தனை சேர்க்க",
+    "editTransaction": "பரிவர்த்தனை திருத்த",
+    "income": "வருமானம்",
+    "expense": "செலவு",
+    "amount": "தொகை",
+    "category": "வகை",
+    "note": "குறிப்பு",
+    "date": "தேதி",
+    "save": "சேமி",
+    "delete": "நீக்கு",
+    "deleteConfirmation": "இந்த பரிவர்த்தனையை நீக்க விரும்புகிறீர்களா?"
+  },
+  "categories": {
+    "title": "வகைகள்",
+    "addCategory": "வகை சேர்க்க",
+    "editCategory": "வகை திருத்த",
+    "name": "வகை பெயர்",
+    "save": "சேமி",
+    "delete": "நீக்கு",
+    "deleteConfirmation": "இந்த வகையை நீக்க விரும்புகிறீர்களா?"
+  },
+  "settings": {
+    "title": "அமைப்புகள்",
+    "language": "மொழி",
+    "export": "தரவை ஏற்றுமதி செய்",
+    "exportToExcel": "Excelக்கு ஏற்றுமதி செய் (.xlsx)",
+    "exportToCsv": "CSVக்கு ஏற்றுமதி செய் (.csv)",
+    "uploadToGoogleDrive": "Google Driveக்கு பதிவேற்று",
+    "logout": "வெளியேறு"
+  },
+  "common": {
+    "january": "ஜனவரி",
+    "february": "பிப்ரவரி",
+    "march": "மார்ச்",
+    "april": "ஏப்ரல்",
+    "may": "மே",
+    "june": "ஜூன்",
+    "july": "ஜூலை",
+    "august": "ஆகஸ்ட்",
+    "september": "செப்டம்பர்",
+    "october": "அக்டோபர்",
+    "november": "நவம்பர்",
+    "december": "டிசம்பர்"
+  }
+}

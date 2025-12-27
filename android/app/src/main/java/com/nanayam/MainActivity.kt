@@ -1,4 +1,4 @@
-package com.nanayam
+package com.nocturnall.nanayam
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

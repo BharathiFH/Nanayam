@@ -1,4 +1,4 @@
-package com.nanayam
+package com.nocturnall.nanayam
 
 import android.app.Application
 import com.facebook.react.PackageList

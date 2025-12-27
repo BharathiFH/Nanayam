@@ -1,0 +1,60 @@
+
+{
+  "appName": "ननायम",
+  "slogan": "ईमानदारी के साथ प्रबंधित करें।",
+  "login": {
+    "signInWithGoogle": "Google से साइन इन करें"
+  },
+  "dashboard": {
+    "title": "डैशबोर्ड",
+    "income": "आय",
+    "expense": "व्यय",
+    "balance": "शेष"
+  },
+  "transactions": {
+    "title": "लेन-देन",
+    "addTransaction": "लेन-देन जोड़ें",
+    "editTransaction": "लेन-देन संपादित करें",
+    "income": "आय",
+    "expense": "व्यय",
+    "amount": "राशि",
+    "category": "श्रेणी",
+    "note": "नोट",
+    "date": "तारीख",
+    "save": "सहेजें",
+    "delete": "हटाएं",
+    "deleteConfirmation": "क्या आप वाकई इस लेन-देन को हटाना चाहते हैं?"
+  },
+  "categories": {
+    "title": "श्रेणियाँ",
+    "addCategory": "श्रेणी जोड़ें",
+    "editCategory": "श्रेणी संपादित करें",
+    "name": "श्रेणी का नाम",
+    "save": "सहेजें",
+    "delete": "हटाएं",
+    "deleteConfirmation": "क्या आप वाकई इस श्रेणी को हटाना चाहते हैं?"
+  },
+  "settings": {
+    "title": "सेटिंग्स",
+    "language": "भाषा",
+    "export": "डेटा निर्यात करें",
+    "exportToExcel": "एक्सेल में निर्यात करें (.xlsx)",
+    "exportToCsv": "सीएसवी में निर्यात करें (.csv)",
+    "uploadToGoogleDrive": "Google ड्राइव पर अपलोड करें",
+    "logout": "लॉग आउट"
+  },
+  "common": {
+    "january": "जनवरी",
+    "february": "फरवरी",
+    "march": "मार्च",
+    "april": "अप्रैल",
+    "may": "मई",
+    "june": "जून",
+    "july": "जुलाई",
+    "august": "अगस्त",
+    "september": "सितंबर",
+    "october": "अक्टूबर",
+    "november": "नवंबर",
+    "december": "दिसंबर"
+  }
+}
