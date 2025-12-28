@@ -6,6 +6,7 @@ import React from 'react';
 import { View, Text, FlatList, Alert, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { Button, Card, LoadingSpinner } from '../components';
@@ -22,6 +23,7 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 const TransactionsListScreen: React.FC = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
+  const insets = useSafeAreaInsets();
   const { transactions, loading, error } = useTransactions();
   const { categories } = useUserCategories();
   const formatCurrency = useFormatCurrency();
@@ -167,11 +169,21 @@ const TransactionsListScreen: React.FC = () => {
         data={transactions}
         renderItem={renderItem}
         keyExtractor={(item) => item.id || Math.random().toString()}
-        contentContainerStyle={globalStyles.listContent}
+        contentContainerStyle={[
+          globalStyles.listContent,
+          {
+            paddingBottom: 60 + Math.max(insets.bottom - 5, 0) + SPACING.lg + 64 + SPACING.md, // Tab bar + FAB height + extra padding
+          },
+        ]}
         showsVerticalScrollIndicator={false}
       />
       <TouchableOpacity
-        style={globalStyles.fab}
+        style={[
+          globalStyles.fab,
+          {
+            bottom: 60 + Math.max(insets.bottom - 5, 0) + SPACING.lg, // Tab bar height + safe area + padding
+          },
+        ]}
         onPress={() => {
           try {
             if (navigation && navigation.navigate) {

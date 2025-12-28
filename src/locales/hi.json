@@ -23,7 +23,6 @@
   "CATEGORIES_TITLE": "श्रेणियाँ",
   "CATEGORIES_ADD_CATEGORY": "श्रेणी जोड़ें",
   "CATEGORIES_EDIT_CATEGORY": "श्रेणी संपादित करें",
-  "CATEGORIES_NAME": "श्रेणी का नाम",
   "CATEGORIES_SAVE": "सहेजें",
   "CATEGORIES_DELETE": "हटाएं",
   "CATEGORIES_DELETE_CONFIRMATION": "क्या आप वाकई इस श्रेणी को हटाना चाहते हैं?",
@@ -128,7 +127,7 @@
   "CHART_TOTAL_EXPENSES": "कुल व्यय",
   "CHART_ACCUMULATED_UNTIL": "संचित जब तक",
   "CHART_CHARTS_VIEW": "चार्ट दृश्य",
-  "CHART_SUMMARY_VIEW": "सारांश दृश्य"
+  "CHART_SUMMARY_VIEW": "सारांश दृश्य",
   "COMMON_STATS": "आंकड़े",
   "COMMON_ACCOUNT": "खाता",
   "SHARE_APP_MESSAGE": "इस ऐप को देखें: ",

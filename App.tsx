@@ -14,7 +14,7 @@ import { LoadingSpinner } from './src/components';
 import { globalStyles } from './src/styles/globalStyles';
 import { STRINGS } from './src/constants';
 import { CurrencyProvider } from './src/context/CurrencyContext';
-import './src/locales/i18n'; // Initialize i18n
+import { i18nInit } from './src/locales/i18n'; // Initialize i18n
 
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -52,10 +52,24 @@ function App() {
   const { user, loading } = useAuth();
   const [splashHidden, setSplashHidden] = useState(false);
   const [appReady, setAppReady] = useState(false);
+  const [i18nReady, setI18nReady] = useState(false);
 
   useEffect(() => {
-    // Wait for app to be fully initialized before hiding splash
-    if (!loading) {
+    // Initialize i18n first
+    i18nInit
+      .then(() => {
+        setI18nReady(true);
+      })
+      .catch((error) => {
+        console.log('Error initializing i18n:', error);
+        // Continue even if i18n init fails
+        setI18nReady(true);
+      });
+  }, []);
+
+  useEffect(() => {
+    // Wait for app to be fully initialized (auth + i18n) before hiding splash
+    if (!loading && i18nReady) {
       // Add a delay to ensure React Native bridge is ready
       const timer = setTimeout(() => {
         try {
@@ -74,9 +88,9 @@ function App() {
 
       return () => clearTimeout(timer);
     }
-  }, [loading, splashHidden]);
+  }, [loading, i18nReady, splashHidden]);
 
-  if (loading || !appReady) {
+  if (loading || !appReady || !i18nReady) {
     return (
       <SafeAreaProvider>
         <LoadingSpinner />

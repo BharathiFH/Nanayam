@@ -23,7 +23,6 @@
   "CATEGORIES_TITLE": "வகைகள்",
   "CATEGORIES_ADD_CATEGORY": "வகை சேர்க்க",
   "CATEGORIES_EDIT_CATEGORY": "வகை திருத்த",
-  "CATEGORIES_NAME": "வகை பெயர்",
   "CATEGORIES_SAVE": "சேமி",
   "CATEGORIES_DELETE": "நீக்கு",
   "CATEGORIES_DELETE_CONFIRMATION": "இந்த வகையை நீக்க விரும்புகிறீர்களா?",
@@ -128,7 +127,7 @@
   "CHART_TOTAL_EXPENSES": "மொத்த செலவுகள்",
   "CHART_ACCUMULATED_UNTIL": "சேகரிக்கப்பட்டது வரை",
   "CHART_CHARTS_VIEW": "விளக்கப்பட காட்சி",
-  "CHART_SUMMARY_VIEW": "சுருக்க காட்சி"
+  "CHART_SUMMARY_VIEW": "சுருக்க காட்சி",
   "COMMON_STATS": "புள்ளிவிவரங்கள்",
   "COMMON_ACCOUNT": "கணக்கு",
   "SHARE_APP_MESSAGE": "இந்த ஆப்பைப் பாருங்கள்: ",

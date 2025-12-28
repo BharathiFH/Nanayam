@@ -131,27 +131,27 @@ const SettingsScreen: React.FC = () => {
 
       const shareMessage = `${t('SHARE_APP_MESSAGE')}${apkLink}`;
 
-      const result = await Share.share({
+      // Check if Share is available
+      if (!Share || typeof Share.share !== 'function') {
+        Alert.alert(
+          t('SHARE_APP_ERROR'),
+          'Share functionality is not available on this device.'
+        );
+        return;
+      }
+
+      // Simple share - let the platform handle it
+      await Share.share({
         message: shareMessage,
         title: t('SETTINGS_SHARE_APP'),
       });
-
-      if (result.action === Share.sharedAction) {
-        if (result.activityType) {
-          // Shared with activity type of result.activityType
-          console.log('Shared with activity type:', result.activityType);
-        } else {
-          // Shared
-          console.log('Shared successfully');
-        }
-      } else if (result.action === Share.dismissedAction) {
-        // Dismissed
-        console.log('Share dismissed');
-      }
     } catch (error) {
       console.log('Error sharing app:', error);
-      const errorMessage = error instanceof Error ? error.message : t('SHARE_APP_ERROR');
-      Alert.alert(t('SHARE_APP_ERROR'), errorMessage);
+      // Don't show alert if user dismissed the share dialog
+      if (error instanceof Error && error.message && !error.message.includes('User did not share')) {
+        const errorMessage = error.message || t('SHARE_APP_ERROR');
+        Alert.alert(t('SHARE_APP_ERROR'), errorMessage);
+      }
     }
   };
 

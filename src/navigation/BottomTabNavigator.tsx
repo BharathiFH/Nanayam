@@ -31,6 +31,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 // Transactions Stack (includes TransactionsList, TransactionDetail, and AddEditTransaction)
 const TransactionsStack = () => {
+  const { t } = useTranslation();
   return (
     <Stack.Navigator>
       <Stack.Screen

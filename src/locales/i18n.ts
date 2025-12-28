@@ -11,7 +11,8 @@ export const languageResources = {
   hi: {translation: hi},
 };
 
-i18next.use(initReactI18next).init({
+// Initialize i18next and export the promise
+export const i18nInit = i18next.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
   resources: languageResources,
