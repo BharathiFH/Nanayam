@@ -40,7 +40,7 @@ export const CategoryInput: React.FC<CategoryInputProps> = ({
   const { categories: userCategories } = useUserCategories();
   const [isFocused, setIsFocused] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  
+
   // Get emoji for the selected category
   const selectedCategoryEmoji = useMemo(() => {
     return getCategoryEmoji(value, userCategories);
@@ -52,14 +52,16 @@ export const CategoryInput: React.FC<CategoryInputProps> = ({
     }
 
     const searchTerm = value.toLowerCase().trim();
-    const matches = categories.filter((cat) => cat.toLowerCase().includes(searchTerm));
-    
+    const matches = categories.filter((cat) =>
+      cat.toLowerCase().includes(searchTerm)
+    );
+
     // If exact match exists, don't show it in suggestions (user can just select it)
     const exactMatch = matches.find((cat) => cat.toLowerCase() === searchTerm);
     if (exactMatch) {
       return matches.filter((cat) => cat !== exactMatch).slice(0, 9);
     }
-    
+
     return matches.slice(0, 10); // Limit to 10 suggestions
   }, [value, categories]);
 
@@ -127,6 +129,7 @@ export const CategoryInput: React.FC<CategoryInputProps> = ({
                   <TouchableOpacity
                     style={styles.suggestionItem}
                     onPress={() => handleSelectCategory(item)}
+                    activeOpacity={0.7}
                   >
                     <Text style={styles.suggestionEmoji}>{itemEmoji}</Text>
                     <Text style={styles.suggestionText}>{item}</Text>
@@ -134,21 +137,24 @@ export const CategoryInput: React.FC<CategoryInputProps> = ({
                 );
               }}
               style={styles.suggestionsList}
-              nestedScrollEnabled
+              contentContainerStyle={styles.suggestionsListContent}
               keyboardShouldPersistTaps="handled"
+              nestedScrollEnabled={false}
+              scrollEnabled={true}
+              showsVerticalScrollIndicator={true}
             />
           </View>
         )}
       </View>
       {error && <Text style={styles.errorText}>{error}</Text>}
-      {!error && 
-       value && 
-       value.trim() !== '' && 
-       !categories.some((cat) => cat.toLowerCase() === value.toLowerCase().trim()) && (
-        <Text style={styles.hintText}>
-          {t('COMMON_CREATING_NEW_CATEGORY')} "{value.trim()}"
-        </Text>
-      )}
+      {!error &&
+        value &&
+        value.trim() !== '' &&
+        !categories.some((cat) => cat.toLowerCase() === value.toLowerCase().trim()) && (
+          <Text style={styles.hintText}>
+            {t('COMMON_CREATING_NEW_CATEGORY')} "{value.trim()}"
+          </Text>
+        )}
     </View>
   );
 };
@@ -199,8 +205,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.error,
   },
   suggestionsContainer: {
-    position: 'absolute',
-    top: '100%',
+    // position: 'absolute',
+    // top: '100%',
     left: 0,
     right: 0,
     marginTop: SPACING.xs,
@@ -217,10 +223,13 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
-    zIndex: 1000,
+    // zIndex: 1000,
   },
   suggestionsList: {
     maxHeight: 200,
+  },
+  suggestionsListContent: {
+    paddingVertical: SPACING.xs,
   },
   suggestionItem: {
     padding: SPACING.md,
@@ -250,4 +259,3 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
 });
-

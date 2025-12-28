@@ -166,6 +166,8 @@ const AddEditTransactionScreen: React.FC = () => {
           { paddingBottom: 80 + Math.max(insets.bottom - 5, 0) }
         ]}
         keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled={true}
+
       >
       <Text style={globalStyles.title}>
         {transaction ? t('TRANSACTIONS_EDIT_TRANSACTION') : t('TRANSACTIONS_ADD_TRANSACTION')}
