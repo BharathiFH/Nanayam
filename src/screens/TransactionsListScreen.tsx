@@ -144,7 +144,7 @@ const TransactionsListScreen: React.FC = () => {
             Start tracking your income and expenses by adding your first transaction
           </Text>
           <Button
-            title={t('transactions.addTransaction') || 'Add Transaction'}
+            title={t('TRANSACTIONS_ADD_TRANSACTION') || 'Add Transaction'}
             onPress={() => {
               try {
                 if (navigation && navigation.navigate) {

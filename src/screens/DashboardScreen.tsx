@@ -31,21 +31,21 @@ const DashboardScreen: React.FC = () => {
   return (
     <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
       <Card style={globalStyles.statsCard}>
-        <Text style={globalStyles.label}>{t('dashboard.income')}</Text>
+        <Text style={globalStyles.label}>{t('DASHBOARD_INCOME')}</Text>
         <Text style={[globalStyles.amount, globalStyles.incomeAmount]}>
           {formatCurrency(totalIncome)}
         </Text>
       </Card>
 
       <Card style={globalStyles.statsCard}>
-        <Text style={globalStyles.label}>{t('dashboard.expense')}</Text>
+        <Text style={globalStyles.label}>{t('DASHBOARD_EXPENSE')}</Text>
         <Text style={[globalStyles.amount, globalStyles.expenseAmount]}>
           {formatCurrency(totalExpense)}
         </Text>
       </Card>
 
       <Card style={[globalStyles.statsCard, globalStyles.balanceCard] as any}>
-        <Text style={globalStyles.label}>{t('dashboard.balance')}</Text>
+        <Text style={globalStyles.label}>{t('DASHBOARD_BALANCE')}</Text>
         <Text
           style={[
             globalStyles.amount,
@@ -58,7 +58,7 @@ const DashboardScreen: React.FC = () => {
 
       <View style={globalStyles.actionsContainer}>
         <Button
-          title={t('transactions.addTransaction') || 'Add Transaction'}
+          title={t('TRANSACTIONS_ADD_TRANSACTION') || 'Add Transaction'}
           onPress={() => {
             try {
               if (navigation && navigation.navigate) {
@@ -71,7 +71,7 @@ const DashboardScreen: React.FC = () => {
           style={globalStyles.button}
         />
         <Button
-          title={t('transactions.title') || 'Transactions'}
+          title={t('TRANSACTIONS_TITLE') || 'Transactions'}
           onPress={() => {
             try {
               if (navigation && navigation.navigate) {
@@ -85,7 +85,7 @@ const DashboardScreen: React.FC = () => {
           style={globalStyles.button}
         />
         <Button
-          title={t('settings.title') || 'Settings'}
+          title={t('SETTINGS_TITLE') || 'Settings'}
           onPress={() => {
             try {
               if (navigation && navigation.navigate) {

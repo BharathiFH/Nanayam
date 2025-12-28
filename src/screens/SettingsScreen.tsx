@@ -82,7 +82,7 @@ const SettingsScreen: React.FC = () => {
   const handleLogout = async () => {
     try {
       Alert.alert(
-        t('settings.logout') || STRINGS.LOGOUT,
+        t('SETTINGS_LOGOUT') || STRINGS.LOGOUT,
         STRINGS.ARE_YOU_SURE,
         [
           {
@@ -218,7 +218,7 @@ const SettingsScreen: React.FC = () => {
       {/* Settings Options */}
       <View style={globalStyles.section}>
         <Text style={[globalStyles.sectionTitle, { marginBottom: SPACING.md }]}>
-          {t('settings.title') || STRINGS.SETTINGS}
+          {t('SETTINGS_TITLE') || STRINGS.SETTINGS}
         </Text>
 
         <SettingsOption
@@ -253,7 +253,7 @@ const SettingsScreen: React.FC = () => {
 
         <SettingsOption
           icon="language"
-          title={t('settings.language') || 'Language'}
+          title={t('SETTINGS_LANGUAGE') || 'Language'}
           subtitle={getLanguageName(i18next.language || 'en')}
           onPress={() => {
             try {
@@ -268,7 +268,7 @@ const SettingsScreen: React.FC = () => {
 
         <SettingsOption
           icon="file-download"
-          title={t('settings.export') || 'Export Data'}
+          title={t('SETTINGS_EXPORT') || 'Export Data'}
           subtitle="Download your transactions"
           onPress={() => {
             try {
@@ -284,7 +284,7 @@ const SettingsScreen: React.FC = () => {
         <SettingsOption
           icon="cloud-upload"
           title={STRINGS.BACKUP}
-          subtitle={t('settings.uploadToGoogleDrive') || 'Backup to Google Drive'}
+          subtitle={t('SETTINGS_UPLOAD_TO_GOOGLE_DRIVE') || 'Backup to Google Drive'}
           onPress={() => {
             try {
               if (navigation && navigation.navigate) {
@@ -298,8 +298,8 @@ const SettingsScreen: React.FC = () => {
 
         <SettingsOption
           icon="share"
-          title={t('settings.shareApp') || STRINGS.SHARE_APP}
-          subtitle={t('settings.shareAppSubtitle') || STRINGS.SHARE_APP_SUBTITLE}
+          title={t('SETTINGS_SHARE_APP') || STRINGS.SHARE_APP}
+          subtitle={t('SETTINGS_SHARE_APP_SUBTITLE') || STRINGS.SHARE_APP_SUBTITLE}
           onPress={handleShareApp}
           showChevron={false}
         />
@@ -309,7 +309,7 @@ const SettingsScreen: React.FC = () => {
       <View style={[globalStyles.section, { marginTop: SPACING.lg }]}>
         <SettingsOption
           icon="logout"
-          title={t('settings.logout') || STRINGS.LOGOUT}
+          title={t('SETTINGS_LOGOUT') || STRINGS.LOGOUT}
           subtitle="Sign out of your account"
           onPress={handleLogout}
           showChevron={false}

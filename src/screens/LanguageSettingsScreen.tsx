@@ -40,7 +40,7 @@ const LanguageSettingsScreen: React.FC = () => {
   return (
     <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
       <Text style={[globalStyles.title, { marginBottom: SPACING.md }]}>
-        {t('settings.language') || 'Language'}
+        {t('SETTINGS_LANGUAGE') || 'Language'}
       </Text>
       <Text style={[globalStyles.textSmall, { marginBottom: SPACING.lg }]}>
         Select your preferred language for the app interface.

@@ -64,7 +64,7 @@ const LoginScreen: React.FC = () => {
       </View>
 
       <Text style={globalStyles.appName}>Nanayam</Text>
-      <Text style={globalStyles.slogan}>{t('slogan')}</Text>
+      <Text style={globalStyles.slogan}>{t('SLOGAN')}</Text>
 
       {loading ? (
         <LoadingSpinner />

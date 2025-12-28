@@ -124,7 +124,7 @@ export const BottomTabNavigator: React.FC = () => {
         name="Transactions"
         component={TransactionsStack}
         options={{
-          tabBarLabel: t('transactions.title'),
+          tabBarLabel: t('TRANSACTIONS_TITLE'),
           tabBarIcon: ({ color, size }) => (
             <Icon name="list" size={size} color={color} />
           ),
@@ -158,7 +158,7 @@ export const BottomTabNavigator: React.FC = () => {
         name="Settings"
         component={SettingsStack}
         options={{
-          tabBarLabel: t('settings.title'),
+          tabBarLabel: t('SETTINGS_TITLE'),
           tabBarIcon: ({ color, size }) => (
             <Icon name="settings" size={size} color={color} />
           ),

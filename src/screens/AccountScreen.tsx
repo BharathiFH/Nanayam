@@ -21,21 +21,21 @@ const AccountScreen: React.FC = () => {
       <Text style={globalStyles.title}>{STRINGS.FINANCIAL_SUMMARY}</Text>
 
       <Card style={[globalStyles.card, globalStyles.cardPadding] as any}>
-        <Text style={globalStyles.labelMedium}>{t('dashboard.income')}</Text>
+        <Text style={globalStyles.labelMedium}>{t('DASHBOARD_INCOME')}</Text>
         <Text style={[globalStyles.amount, globalStyles.incomeAmount]}>
           {formatCurrency(totalIncome)}
         </Text>
       </Card>
 
       <Card style={[globalStyles.card, globalStyles.cardPadding] as any}>
-        <Text style={globalStyles.labelMedium}>{t('dashboard.expense')}</Text>
+        <Text style={globalStyles.labelMedium}>{t('DASHBOARD_EXPENSE')}</Text>
         <Text style={[globalStyles.amount, globalStyles.expenseAmount]}>
           {formatCurrency(totalExpense)}
         </Text>
       </Card>
 
       <Card style={[globalStyles.card, globalStyles.cardPadding, globalStyles.balanceCard] as any}>
-        <Text style={globalStyles.labelMedium}>{t('dashboard.balance')}</Text>
+        <Text style={globalStyles.labelMedium}>{t('DASHBOARD_BALANCE')}</Text>
         <Text
           style={[
             globalStyles.amount,

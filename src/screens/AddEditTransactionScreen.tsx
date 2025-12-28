@@ -168,12 +168,12 @@ const AddEditTransactionScreen: React.FC = () => {
         keyboardShouldPersistTaps="handled"
       >
       <Text style={globalStyles.title}>
-        {transaction ? t('transactions.editTransaction') : t('transactions.addTransaction')}
+        {transaction ? t('TRANSACTIONS_EDIT_TRANSACTION') : t('TRANSACTIONS_ADD_TRANSACTION')}
       </Text>
 
       <View style={globalStyles.typeSelector}>
         <Button
-          title={t('transactions.income')}
+          title={t('TRANSACTIONS_INCOME')}
           onPress={() => {
             try {
               setType(TRANSACTION_TYPES.INCOME);
@@ -186,7 +186,7 @@ const AddEditTransactionScreen: React.FC = () => {
           disabled={loading}
         />
         <Button
-          title={t('transactions.expense')}
+          title={t('TRANSACTIONS_EXPENSE')}
           onPress={() => {
             try {
               setType(TRANSACTION_TYPES.EXPENSE);
@@ -201,8 +201,8 @@ const AddEditTransactionScreen: React.FC = () => {
       </View>
 
       <Input
-        label={t('transactions.amount')}
-        placeholder={t('transactions.amount')}
+        label={t('TRANSACTIONS_AMOUNT')}
+        placeholder={t('TRANSACTIONS_AMOUNT')}
         value={amount}
         onChangeText={(text) => {
           try {
@@ -223,15 +223,15 @@ const AddEditTransactionScreen: React.FC = () => {
       />
 
       <CategoryInput
-        label={t('transactions.category')}
-        placeholder={t('transactions.category')}
+        label={t('TRANSACTIONS_CATEGORY')}
+        placeholder={t('TRANSACTIONS_CATEGORY')}
         value={category}
         onChangeText={setCategory}
       />
 
       <Input
-        label={t('transactions.note')}
-        placeholder={t('transactions.note')}
+        label={t('TRANSACTIONS_NOTE')}
+        placeholder={t('TRANSACTIONS_NOTE')}
         value={note}
         onChangeText={(text) => {
           try {
@@ -274,7 +274,7 @@ const AddEditTransactionScreen: React.FC = () => {
       {showMoreOptions && (
         <View style={{ marginBottom: SPACING.md }}>
           <Text style={[globalStyles.label, { marginBottom: SPACING.xs }]}>
-            {t('transactions.date') || 'Date'}
+            {t('TRANSACTIONS_DATE') || 'Date'}
           </Text>
           <TouchableOpacity
             style={{
@@ -318,7 +318,7 @@ const AddEditTransactionScreen: React.FC = () => {
       )}
 
       <Button
-        title={t('transactions.save')}
+        title={t('TRANSACTIONS_SAVE')}
         onPress={handleSave}
         loading={loading}
         disabled={loading}

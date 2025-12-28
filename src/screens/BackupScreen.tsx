@@ -54,7 +54,7 @@ const BackupScreen: React.FC = () => {
 
       <View style={globalStyles.section}>
         <Button
-          title={t('settings.uploadToGoogleDrive') || 'Backup to Google Drive'}
+          title={t('SETTINGS_UPLOAD_TO_GOOGLE_DRIVE') || 'Backup to Google Drive'}
           onPress={handleBackupToDrive}
           variant="primary"
           style={globalStyles.buttonMargin}

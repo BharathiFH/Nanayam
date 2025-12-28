@@ -43,7 +43,7 @@ const ExportDataScreen: React.FC = () => {
   return (
     <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
       <Text style={[globalStyles.title, { marginBottom: SPACING.md }]}>
-        {t('settings.export') || 'Export Data'}
+        {t('SETTINGS_EXPORT') || 'Export Data'}
       </Text>
       <Text style={[globalStyles.textSmall, { marginBottom: SPACING.lg }]}>
         Export your transaction data to a file. You can choose between Excel (.xlsx) or CSV (.csv) format.
@@ -51,13 +51,13 @@ const ExportDataScreen: React.FC = () => {
 
       <View style={globalStyles.section}>
         <Button
-          title={t('settings.exportToExcel') || 'Export to Excel (.xlsx)'}
+          title={t('SETTINGS_EXPORT_TO_EXCEL') || 'Export to Excel (.xlsx)'}
           onPress={() => handleExport(EXPORT_FORMATS.XLSX)}
           variant="primary"
           style={globalStyles.buttonMargin}
         />
         <Button
-          title={t('settings.exportToCsv') || 'Export to CSV (.csv)'}
+          title={t('SETTINGS_EXPORT_TO_CSV') || 'Export to CSV (.csv)'}
           onPress={() => handleExport(EXPORT_FORMATS.CSV)}
           variant="secondary"
           style={globalStyles.buttonMargin}

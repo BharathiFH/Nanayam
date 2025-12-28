@@ -69,8 +69,8 @@ const TransactionDetailScreen: React.FC = () => {
 
     try {
       Alert.alert(
-        t('transactions.delete') || STRINGS.DELETE,
-        t('transactions.deleteConfirmation') || 'Are you sure you want to delete this transaction?',
+        t('TRANSACTIONS_DELETE') || STRINGS.DELETE,
+        t('TRANSACTIONS_DELETE_CONFIRMATION') || 'Are you sure you want to delete this transaction?',
         [
           {
             text: STRINGS.CANCEL,
@@ -230,12 +230,12 @@ const TransactionDetailScreen: React.FC = () => {
       {/* Action Buttons */}
       <View style={{ gap: SPACING.md, marginTop: SPACING.md }}>
         <Button
-          title={t('transactions.editTransaction') || STRINGS.EDIT}
+          title={t('TRANSACTIONS_EDIT_TRANSACTION') || STRINGS.EDIT}
           onPress={handleEdit}
           style={globalStyles.buttonMarginTop}
         />
         <Button
-          title={t('transactions.delete') || STRINGS.DELETE}
+          title={t('TRANSACTIONS_DELETE') || STRINGS.DELETE}
           onPress={handleDelete}
           variant="danger"
         />
