@@ -132,6 +132,15 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
+
+    // Customize APK output filename
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            if (variant.buildType.name == "release") {
+                outputFileName = "nanayam.apk"
+            }
+        }
+    }
 }
 
 configurations.all {

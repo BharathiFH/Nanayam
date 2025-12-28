@@ -143,25 +143,35 @@ export const globalStyles = StyleSheet.create({
   },
   transactionCard: {
     marginBottom: SPACING.md,
-    borderRadius: 16,
-    padding: SPACING.md,
+    borderRadius: 20,
+    padding: SPACING.lg,
     backgroundColor: COLORS.surface,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
-      height: 2,
+      height: 4,
     },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 4,
-    borderLeftWidth: 4,
-    borderLeftColor: COLORS.border,
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    elevation: 6,
+    borderWidth: 1,
+    borderColor: '#F0F0F0',
+    overflow: 'hidden',
+  },
+  transactionCardIncome: {
+    borderLeftWidth: 5,
+    borderLeftColor: COLORS.income,
+    backgroundColor: '#F1F8F4',
+  },
+  transactionCardExpense: {
+    borderLeftWidth: 5,
+    borderLeftColor: COLORS.expense,
+    backgroundColor: '#FFF5F5',
   },
   transactionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: SPACING.md,
   },
   transactionLeftSection: {
     flexDirection: 'row',
@@ -169,15 +179,15 @@ export const globalStyles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   transactionIconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 56,
+    height: 56,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: SPACING.md,
   },
   transactionInfo: {
     flex: 1,
+    justifyContent: 'center',
   },
   transactionDateRow: {
     flexDirection: 'row',
@@ -188,6 +198,7 @@ export const globalStyles = StyleSheet.create({
   transactionAmountContainer: {
     alignItems: 'flex-end',
     justifyContent: 'center',
+    paddingLeft: SPACING.md,
   },
   transactionActions: {
     flexDirection: 'row',
