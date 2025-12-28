@@ -96,6 +96,8 @@ try {
     GoogleSignin.configure({
       webClientId: GOOGLE_WEB_CLIENT_ID,
       offlineAccess: true, // if you want to access Google API on behalf of the user FROM YOUR SERVER
+      // Note: Drive scope will be requested on-demand when user uses backup feature
+      // This provides better UX - only request permissions when needed
     });
     console.log('✅ Google Sign-In configured successfully');
     console.log('📱 Web Client ID:', GOOGLE_WEB_CLIENT_ID.substring(0, 20) + '...');
