@@ -87,14 +87,22 @@ if (!GoogleAuthProvider) {
 
 // Google Sign-In Configuration
 try {
-  GoogleSignin.configure({
-    webClientId: GOOGLE_WEB_CLIENT_ID,
-    offlineAccess: true, // if you want to access Google API on behalf of the user FROM YOUR SERVER
-  });
-  console.log('✅ Google Sign-In configured successfully');
-  console.log('📱 Web Client ID:', GOOGLE_WEB_CLIENT_ID);
+  if (!GOOGLE_WEB_CLIENT_ID || GOOGLE_WEB_CLIENT_ID.trim() === '') {
+    console.error('❌ GOOGLE_WEB_CLIENT_ID is empty. DEVELOPER_ERROR will occur.');
+    console.error('📝 To fix: Add GOOGLE_WEB_CLIENT_ID to your .env file');
+    console.error('📝 Get it from: Google Cloud Console > APIs & Services > Credentials');
+    console.error('📝 Or extract from: android/app/google-services.json (client_type: 3)');
+  } else {
+    GoogleSignin.configure({
+      webClientId: GOOGLE_WEB_CLIENT_ID,
+      offlineAccess: true, // if you want to access Google API on behalf of the user FROM YOUR SERVER
+    });
+    console.log('✅ Google Sign-In configured successfully');
+    console.log('📱 Web Client ID:', GOOGLE_WEB_CLIENT_ID.substring(0, 20) + '...');
+  }
 } catch (error) {
-  console.log('❌ Google Sign-In configuration error:', error);
+  console.error('❌ Google Sign-In configuration error:', error);
+  console.error('📝 This will cause DEVELOPER_ERROR when signing in');
 }
 
 // Ensure we always export valid instances (never null)

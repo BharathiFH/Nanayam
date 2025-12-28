@@ -41,6 +41,8 @@
     "exportToExcel": "Export to Excel (.xlsx)",
     "exportToCsv": "Export to CSV (.csv)",
     "uploadToGoogleDrive": "Upload to Google Drive",
+    "shareApp": "Share App",
+    "shareAppSubtitle": "Share APK download link",
     "logout": "Logout"
   },
   "common": {

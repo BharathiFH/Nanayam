@@ -61,6 +61,7 @@ export const ENV = {
   FIREBASE_API_KEY: getEnvVar('FIREBASE_API_KEY', ''),
   FIREBASE_APP_ID: getEnvVar('FIREBASE_APP_ID', ''),
   ANDROID_PACKAGE_NAME: getEnvVar('ANDROID_PACKAGE_NAME', 'com.nocturnall.nanayam'),
+  APK_DOWNLOAD_LINK: getEnvVar('APK_DOWNLOAD_LINK', ''),
 } as const;
 
 /**

@@ -27,6 +27,42 @@ if (fs.existsSync(envPath)) {
   console.warn('⚠️  .env file not found. Using defaults.');
 }
 
+// Extract Web Client ID from google-services.json (preferred source of truth)
+// This ensures it matches the Firebase configuration
+try {
+  const googleServicesPath = path.join(__dirname, '..', 'android', 'app', 'google-services.json');
+  if (fs.existsSync(googleServicesPath)) {
+    const googleServices = JSON.parse(fs.readFileSync(googleServicesPath, 'utf8'));
+    if (googleServices?.client?.[0]?.oauth_client) {
+      const webClient = googleServices.client[0].oauth_client.find(
+        (client) => client.client_type === 3 // Web client type
+      );
+      if (webClient?.client_id) {
+        const extractedClientId = webClient.client_id;
+        // Use google-services.json value if .env value doesn't match or is empty
+        if (!envVars.GOOGLE_WEB_CLIENT_ID || envVars.GOOGLE_WEB_CLIENT_ID !== extractedClientId) {
+          if (envVars.GOOGLE_WEB_CLIENT_ID && envVars.GOOGLE_WEB_CLIENT_ID !== extractedClientId) {
+            console.warn('⚠️  GOOGLE_WEB_CLIENT_ID in .env does not match google-services.json');
+            console.warn(`   .env value: ${envVars.GOOGLE_WEB_CLIENT_ID}`);
+            console.warn(`   google-services.json value: ${extractedClientId}`);
+            console.warn('   Using google-services.json value (source of truth)');
+          }
+          envVars.GOOGLE_WEB_CLIENT_ID = extractedClientId;
+          console.log('✅ Using GOOGLE_WEB_CLIENT_ID from google-services.json');
+        } else {
+          console.log('✅ GOOGLE_WEB_CLIENT_ID matches google-services.json');
+        }
+      }
+    }
+  }
+} catch (error) {
+  console.warn('⚠️  Could not extract Web Client ID from google-services.json:', error.message);
+  if (!envVars.GOOGLE_WEB_CLIENT_ID) {
+    console.error('❌ GOOGLE_WEB_CLIENT_ID is not set and could not be extracted!');
+    console.error('   DEVELOPER_ERROR will occur. Please set GOOGLE_WEB_CLIENT_ID in .env file.');
+  }
+}
+
 // Generate TypeScript config file
 const configContent = `/**
  * Auto-generated environment configuration
@@ -41,6 +77,7 @@ export const ENV_CONFIG = {
   FIREBASE_API_KEY: '${envVars.FIREBASE_API_KEY || ''}',
   FIREBASE_APP_ID: '${envVars.FIREBASE_APP_ID || ''}',
   ANDROID_PACKAGE_NAME: '${envVars.ANDROID_PACKAGE_NAME || 'com.nocturnall.nanayam'}',
+  APK_DOWNLOAD_LINK: '${envVars.APK_DOWNLOAD_LINK || ''}',
 } as const;
 `;
 

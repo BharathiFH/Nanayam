@@ -41,6 +41,8 @@
     "exportToExcel": "एक्सेल में निर्यात करें (.xlsx)",
     "exportToCsv": "सीएसवी में निर्यात करें (.csv)",
     "uploadToGoogleDrive": "Google ड्राइव पर अपलोड करें",
+    "shareApp": "ऐप साझा करें",
+    "shareAppSubtitle": "APK डाउनलोड लिंक साझा करें",
     "logout": "लॉग आउट"
   },
   "common": {

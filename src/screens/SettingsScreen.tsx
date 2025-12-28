@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, Image } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert, Image, Share } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -14,6 +14,7 @@ import { globalStyles } from '../styles/globalStyles';
 import { STRINGS, COLORS, SPACING, FONT_SIZES } from '../constants';
 import { useCurrency } from '../context/CurrencyContext';
 import i18next from '../locales/i18n';
+import { ENV } from '../config/env';
 import type { RootStackParamList } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -114,6 +115,44 @@ const SettingsScreen: React.FC = () => {
 
   const getLanguageName = (code: string) => {
     return code === 'en' ? STRINGS.LANGUAGE_ENGLISH : code === 'ta' ? STRINGS.LANGUAGE_TAMIL : code === 'hi' ? STRINGS.LANGUAGE_HINDI : code;
+  };
+
+  const handleShareApp = async () => {
+    try {
+      const apkLink = ENV.APK_DOWNLOAD_LINK;
+      
+      if (!apkLink || apkLink.trim() === '') {
+        Alert.alert(
+          STRINGS.SHARE_APP_ERROR,
+          STRINGS.APK_LINK_NOT_CONFIGURED
+        );
+        return;
+      }
+
+      const shareMessage = `${STRINGS.SHARE_APP_MESSAGE}${apkLink}`;
+
+      const result = await Share.share({
+        message: shareMessage,
+        title: STRINGS.SHARE_APP,
+      });
+
+      if (result.action === Share.sharedAction) {
+        if (result.activityType) {
+          // Shared with activity type of result.activityType
+          console.log('Shared with activity type:', result.activityType);
+        } else {
+          // Shared
+          console.log('Shared successfully');
+        }
+      } else if (result.action === Share.dismissedAction) {
+        // Dismissed
+        console.log('Share dismissed');
+      }
+    } catch (error) {
+      console.log('Error sharing app:', error);
+      const errorMessage = error instanceof Error ? error.message : STRINGS.SHARE_APP_ERROR;
+      Alert.alert(STRINGS.SHARE_APP_ERROR, errorMessage);
+    }
   };
 
   // Get first character of first name for avatar
@@ -255,6 +294,14 @@ const SettingsScreen: React.FC = () => {
               console.log('Navigation error:', error);
             }
           }}
+        />
+
+        <SettingsOption
+          icon="share"
+          title={t('settings.shareApp') || STRINGS.SHARE_APP}
+          subtitle={t('settings.shareAppSubtitle') || STRINGS.SHARE_APP_SUBTITLE}
+          onPress={handleShareApp}
+          showChevron={false}
         />
       </View>
 

@@ -17,6 +17,8 @@ export const signInWithGoogle = async (): Promise<User> => {
     const idToken = responseData?.idToken;
 
     if (!idToken || typeof idToken !== 'string') {
+      console.error('❌ Failed to get ID token from Google Sign-In');
+      console.error('Response data:', JSON.stringify(responseData, null, 2));
       throw new Error('Failed to get ID token from Google Sign-In');
     }
 
@@ -71,8 +73,20 @@ export const signInWithGoogle = async (): Promise<User> => {
       email: firebaseUser.email || null,
       photoURL: firebaseUser.photoURL || null,
     };
-  } catch (error) {
-    console.log('Sign in error:', error);
+  } catch (error: any) {
+    console.error('Sign in error:', error);
+    
+    // Provide more detailed error information for DEVELOPER_ERROR
+    if (error?.code === 'DEVELOPER_ERROR' || error?.message?.includes('DEVELOPER_ERROR')) {
+      console.error('🔧 DEVELOPER_ERROR Troubleshooting:');
+      console.error('1. Verify GOOGLE_WEB_CLIENT_ID is set in .env file');
+      console.error('2. Check that SHA-1 certificate is added to Firebase Console');
+      console.error('3. Ensure OAuth consent screen is configured in Google Cloud Console');
+      console.error('4. Wait 5-10 minutes after adding SHA-1, then rebuild app');
+      console.error('5. Verify Web Client ID matches the one in Google Cloud Console');
+      console.error('📚 See GOOGLE_SIGNIN_SETUP.md for detailed instructions');
+    }
+    
     throw error instanceof Error ? error : new Error('Failed to sign in with Google');
   }
 };

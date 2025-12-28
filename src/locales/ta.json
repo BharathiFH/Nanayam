@@ -41,6 +41,8 @@
     "exportToExcel": "Excelக்கு ஏற்றுமதி செய் (.xlsx)",
     "exportToCsv": "CSVக்கு ஏற்றுமதி செய் (.csv)",
     "uploadToGoogleDrive": "Google Driveக்கு பதிவேற்று",
+    "shareApp": "ஆப் பகிர்",
+    "shareAppSubtitle": "APK பதிவிறக்க இணைப்பை பகிர்",
     "logout": "வெளியேறு"
   },
   "common": {

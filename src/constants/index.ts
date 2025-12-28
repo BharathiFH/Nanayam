@@ -172,5 +172,12 @@ export const STRINGS = {
   // Transaction Options
   MORE_OPTIONS: 'More Options',
   HIDE_OPTIONS: 'Hide Options',
+  
+  // Share App
+  SHARE_APP: 'Share App',
+  SHARE_APP_SUBTITLE: 'Share APK download link',
+  SHARE_APP_MESSAGE: 'Check out this app: ',
+  SHARE_APP_ERROR: 'Failed to share app link',
+  APK_LINK_NOT_CONFIGURED: 'APK download link is not configured',
 } as const;
 
