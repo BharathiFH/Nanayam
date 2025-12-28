@@ -61,7 +61,7 @@ const CategorySettingsScreen: React.FC = () => {
     const trimmedNewName = newCategoryName.trim();
 
     if (!trimmedNewName) {
-      Alert.alert(STRINGS.VALIDATION_ERROR, 'Category name cannot be empty');
+      Alert.alert(t('ALERTS_VALIDATION_ERROR'), t('CATEGORIES_CATEGORY_NAME_CANNOT_BE_EMPTY'));
       return;
     }
 
@@ -72,9 +72,9 @@ const CategorySettingsScreen: React.FC = () => {
         // Create new category
         await createCategory(trimmedNewName, selectedEmoji);
         Alert.alert(
-          'Category Created',
-          `Category "${trimmedNewName}" has been created successfully.`,
-          [{ text: STRINGS.OK, onPress: () => {
+          t('CATEGORIES_CATEGORY_CREATED'),
+          t('CATEGORIES_CATEGORY_CREATED_MESSAGE').replace('{{name}}', trimmedNewName),
+          [{ text: t('COMMON_OK'), onPress: () => {
             setAddingCategory(false);
             setNewCategoryName('');
             setSelectedEmoji('📦');
@@ -95,9 +95,9 @@ const CategorySettingsScreen: React.FC = () => {
 
         await updateCategory(editingCategory.id!, trimmedNewName, selectedEmoji);
         Alert.alert(
-          'Category Updated',
-          `Category has been updated successfully. All transactions with this category have been updated.`,
-          [{ text: STRINGS.OK, onPress: () => {
+          t('CATEGORIES_CATEGORY_UPDATED'),
+          t('CATEGORIES_CATEGORY_UPDATED_MESSAGE'),
+          [{ text: t('COMMON_OK'), onPress: () => {
             setEditingCategory(null);
             setNewCategoryName('');
             setSelectedEmoji('📦');
@@ -107,8 +107,8 @@ const CategorySettingsScreen: React.FC = () => {
       }
     } catch (error) {
       console.log('Error saving category:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Failed to save category';
-      Alert.alert('Error', errorMessage);
+      const errorMessage = error instanceof Error ? error.message : t('CATEGORIES_FAILED_TO_SAVE_CATEGORY');
+      Alert.alert(t('ALERTS_ERROR'), errorMessage);
     } finally {
       setLoading(false);
     }
@@ -124,7 +124,7 @@ const CategorySettingsScreen: React.FC = () => {
   if (categoriesLoading) {
     return (
       <View style={[globalStyles.container, globalStyles.centerContainer]}>
-        <Text style={globalStyles.text}>Loading categories...</Text>
+        <Text style={globalStyles.text}>{t('CATEGORIES_LOADING_CATEGORIES')}</Text>
       </View>
     );
   }
@@ -132,14 +132,14 @@ const CategorySettingsScreen: React.FC = () => {
   return (
     <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
       <Text style={[globalStyles.sectionTitle, { marginBottom: SPACING.lg }]}>
-        Manage Categories
+        {t('CATEGORIES_MANAGE_CATEGORIES')}
       </Text>
 
       {/* All Categories Section */}
       <Card style={globalStyles.card}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: SPACING.md }}>
           <Text style={[globalStyles.label, { fontSize: FONT_SIZES.md, fontWeight: '600' }]}>
-            Categories ({categories.length})
+            {t('CATEGORIES_TITLE')} ({categories.length})
           </Text>
           <TouchableOpacity
             onPress={handleAddCategory}
@@ -153,13 +153,13 @@ const CategorySettingsScreen: React.FC = () => {
           >
             <Icon name="add" size={20} color="#FFFFFF" />
             <Text style={{ color: '#FFFFFF', marginLeft: SPACING.xs, fontWeight: '600', fontSize: FONT_SIZES.sm }}>
-              Add
+              {t('CATEGORIES_ADD')}
             </Text>
           </TouchableOpacity>
         </View>
         {categoriesWithCounts.length === 0 ? (
           <Text style={[globalStyles.textSmall, { color: COLORS.textSecondary, textAlign: 'center', padding: SPACING.lg }]}>
-            No categories yet. Tap "Add" to create a new category.
+            {t('CATEGORIES_NO_CATEGORIES_YET')}
           </Text>
         ) : (
           <View style={{ gap: SPACING.sm }}>
@@ -237,14 +237,14 @@ const CategorySettingsScreen: React.FC = () => {
           >
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: SPACING.lg }}>
               <Text style={[globalStyles.title, { fontSize: 20 }]}>
-                {addingCategory ? 'Add Category' : 'Edit Category'}
+                {addingCategory ? t('CATEGORIES_ADD_CATEGORY') : t('CATEGORIES_EDIT_CATEGORY')}
               </Text>
               <TouchableOpacity onPress={handleCancelEdit}>
                 <Icon name="close" size={24} color={COLORS.text} />
               </TouchableOpacity>
             </View>
 
-            <Text style={[globalStyles.label, { marginBottom: SPACING.sm }]}>Category Name</Text>
+            <Text style={[globalStyles.label, { marginBottom: SPACING.sm }]}>{t('CATEGORIES_CATEGORY_NAME')}</Text>
             <TextInput
               style={{
                 borderWidth: 1,
@@ -258,12 +258,12 @@ const CategorySettingsScreen: React.FC = () => {
               }}
               value={newCategoryName}
               onChangeText={setNewCategoryName}
-              placeholder="Enter category name"
+              placeholder={t('CATEGORIES_ENTER_CATEGORY_NAME')}
               autoFocus
               maxLength={50}
             />
 
-            <Text style={[globalStyles.label, { marginBottom: SPACING.sm, marginTop: SPACING.md }]}>Emoji</Text>
+            <Text style={[globalStyles.label, { marginBottom: SPACING.sm, marginTop: SPACING.md }]}>{t('CATEGORIES_EMOJI')}</Text>
             <View style={{
               borderWidth: 1,
               borderColor: COLORS.border,
@@ -281,20 +281,20 @@ const CategorySettingsScreen: React.FC = () => {
 
             {editingCategory && !addingCategory && (
               <Text style={[globalStyles.textSmall, { color: COLORS.textSecondary, marginBottom: SPACING.lg }]}>
-                This will update all transactions with this category name.
+                {t('CATEGORIES_UPDATE_ALL_TRANSACTIONS_MESSAGE')}
               </Text>
             )}
 
             <View style={{ flexDirection: 'row', gap: SPACING.md }}>
               <Button
-                title={STRINGS.CANCEL}
+                title={t('COMMON_CANCEL')}
                 onPress={handleCancelEdit}
                 variant="outline"
                 style={{ flex: 1 }}
                 disabled={loading}
               />
               <Button
-                title={STRINGS.SAVE}
+                title={t('COMMON_SAVE')}
                 onPress={handleSaveCategory}
                 style={{ flex: 1 }}
                 loading={loading}

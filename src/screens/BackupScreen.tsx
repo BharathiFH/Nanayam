@@ -18,25 +18,25 @@ const BackupScreen: React.FC = () => {
       // Export to Excel first
       const path = await exportTransactions('xlsx');
       if (!path || typeof path !== 'string') {
-        throw new Error(STRINGS.INVALID_FILE_PATH);
+        throw new Error(t('ALERTS_INVALID_FILE_PATH'));
       }
 
       // In a full implementation, you would upload this file to Google Drive
       // For now, we'll show a message that the feature is coming soon
       try {
         Alert.alert(
-          STRINGS.BACKUP_TO_GOOGLE_DRIVE,
-          STRINGS.BACKUP_SUCCESS_MESSAGE,
-          [{ text: STRINGS.OK }]
+          t('ALERTS_BACKUP_TO_GOOGLE_DRIVE'),
+          t('ALERTS_BACKUP_SUCCESS_MESSAGE'),
+          [{ text: t('COMMON_OK') }]
         );
       } catch (alertError) {
         console.log('Error showing backup alert:', alertError);
       }
     } catch (error: unknown) {
       console.log('Backup error:', error);
-      const errorMessage = error instanceof Error ? error.message : STRINGS.AN_ERROR_OCCURRED_DURING_EXPORT;
+      const errorMessage = error instanceof Error ? error.message : t('ALERTS_AN_ERROR_OCCURRED_DURING_EXPORT');
       try {
-        Alert.alert(STRINGS.BACKUP_FAILED, errorMessage);
+        Alert.alert(t('ALERTS_BACKUP_FAILED'), errorMessage);
       } catch (alertError) {
         console.log('Error showing backup error alert:', alertError);
       }
@@ -46,15 +46,15 @@ const BackupScreen: React.FC = () => {
   return (
     <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
       <Text style={[globalStyles.title, { marginBottom: SPACING.md }]}>
-        {STRINGS.BACKUP}
+        {t('COMMON_BACKUP')}
       </Text>
       <Text style={[globalStyles.textSmall, { marginBottom: SPACING.lg }]}>
-        Backup your transaction data to Google Drive to keep it safe and accessible across devices.
+        {t('BACKUP_DESCRIPTION')}
       </Text>
 
       <View style={globalStyles.section}>
         <Button
-          title={t('SETTINGS_UPLOAD_TO_GOOGLE_DRIVE') || 'Backup to Google Drive'}
+          title={t('SETTINGS_UPLOAD_TO_GOOGLE_DRIVE')}
           onPress={handleBackupToDrive}
           variant="primary"
           style={globalStyles.buttonMargin}
@@ -63,10 +63,10 @@ const BackupScreen: React.FC = () => {
 
       <View style={[globalStyles.section, { marginTop: SPACING.xl }]}>
         <Text style={[globalStyles.textSmall, { color: '#666666', marginBottom: SPACING.sm }]}>
-          Note: This feature will export your data and prepare it for upload to Google Drive. Full Google Drive integration is coming soon.
+          {t('BACKUP_NOTE_1')}
         </Text>
         <Text style={[globalStyles.textSmall, { color: '#666666' }]}>
-          For now, the file will be exported to your device. You can manually upload it to Google Drive if needed.
+          {t('BACKUP_NOTE_2')}
         </Text>
       </View>
     </ScrollView>

@@ -82,24 +82,24 @@ const SettingsScreen: React.FC = () => {
   const handleLogout = async () => {
     try {
       Alert.alert(
-        t('SETTINGS_LOGOUT') || STRINGS.LOGOUT,
-        STRINGS.ARE_YOU_SURE,
+        t('SETTINGS_LOGOUT'),
+        t('ALERTS_ARE_YOU_SURE'),
         [
           {
-            text: STRINGS.CANCEL,
+            text: t('COMMON_CANCEL'),
             style: 'cancel',
           },
           {
-            text: STRINGS.LOGOUT,
+            text: t('ALERTS_LOGOUT'),
             style: 'destructive',
             onPress: async () => {
               try {
                 await signOut();
               } catch (error) {
                 console.log('Logout error:', error);
-                const errorMessage = error instanceof Error ? error.message : STRINGS.FAILED_TO_SIGN_OUT;
+                const errorMessage = error instanceof Error ? error.message : t('ALERTS_FAILED_TO_SIGN_OUT');
                 try {
-                  Alert.alert(STRINGS.SIGN_IN_ERROR, errorMessage);
+                  Alert.alert(t('ALERTS_SIGN_IN_ERROR'), errorMessage);
                 } catch (alertError) {
                   console.log('Error showing logout error alert:', alertError);
                 }
@@ -114,7 +114,7 @@ const SettingsScreen: React.FC = () => {
   };
 
   const getLanguageName = (code: string) => {
-    return code === 'en' ? STRINGS.LANGUAGE_ENGLISH : code === 'ta' ? STRINGS.LANGUAGE_TAMIL : code === 'hi' ? STRINGS.LANGUAGE_HINDI : code;
+    return code === 'en' ? t('LANGUAGES_ENGLISH') : code === 'ta' ? t('LANGUAGES_TAMIL') : code === 'hi' ? t('LANGUAGES_HINDI') : code;
   };
 
   const handleShareApp = async () => {
@@ -123,17 +123,17 @@ const SettingsScreen: React.FC = () => {
       
       if (!apkLink || apkLink.trim() === '') {
         Alert.alert(
-          STRINGS.SHARE_APP_ERROR,
-          STRINGS.APK_LINK_NOT_CONFIGURED
+          t('SHARE_APP_ERROR'),
+          t('SHARE_APP_APK_LINK_NOT_CONFIGURED')
         );
         return;
       }
 
-      const shareMessage = `${STRINGS.SHARE_APP_MESSAGE}${apkLink}`;
+      const shareMessage = `${t('SHARE_APP_MESSAGE')}${apkLink}`;
 
       const result = await Share.share({
         message: shareMessage,
-        title: STRINGS.SHARE_APP,
+        title: t('SETTINGS_SHARE_APP'),
       });
 
       if (result.action === Share.sharedAction) {
@@ -150,22 +150,22 @@ const SettingsScreen: React.FC = () => {
       }
     } catch (error) {
       console.log('Error sharing app:', error);
-      const errorMessage = error instanceof Error ? error.message : STRINGS.SHARE_APP_ERROR;
-      Alert.alert(STRINGS.SHARE_APP_ERROR, errorMessage);
+      const errorMessage = error instanceof Error ? error.message : t('SHARE_APP_ERROR');
+      Alert.alert(t('SHARE_APP_ERROR'), errorMessage);
     }
   };
 
   // Get first character of first name for avatar
   const getInitials = (name: string | null | undefined): string => {
     if (!name || typeof name !== 'string' || name.trim() === '') {
-      return STRINGS.USER.charAt(0).toUpperCase();
+      return t('COMMON_USER').charAt(0).toUpperCase();
     }
     const trimmedName = name.trim();
     const firstChar = trimmedName.charAt(0).toUpperCase();
     return firstChar;
   };
 
-  const userName = user?.name || STRINGS.USER;
+  const userName = user?.name || t('COMMON_USER');
   const userInitial = getInitials(user?.name);
 
   return (
@@ -218,13 +218,13 @@ const SettingsScreen: React.FC = () => {
       {/* Settings Options */}
       <View style={globalStyles.section}>
         <Text style={[globalStyles.sectionTitle, { marginBottom: SPACING.md }]}>
-          {t('SETTINGS_TITLE') || STRINGS.SETTINGS}
+          {t('SETTINGS_TITLE')}
         </Text>
 
         <SettingsOption
           icon="category"
-          title="Categories"
-          subtitle="Manage your transaction categories"
+          title={t('SETTINGS_CATEGORIES')}
+          subtitle={t('SETTINGS_MANAGE_TRANSACTION_CATEGORIES')}
           onPress={() => {
             try {
               if (navigation && navigation.navigate) {
@@ -238,7 +238,7 @@ const SettingsScreen: React.FC = () => {
 
         <SettingsOption
           icon="attach-money"
-          title={STRINGS.CURRENCY}
+          title={t('COMMON_CURRENCY')}
           subtitle={`${currency.symbol} ${currency.name} (${currency.code})`}
           onPress={() => {
             try {
@@ -253,7 +253,7 @@ const SettingsScreen: React.FC = () => {
 
         <SettingsOption
           icon="language"
-          title={t('SETTINGS_LANGUAGE') || 'Language'}
+          title={t('SETTINGS_LANGUAGE')}
           subtitle={getLanguageName(i18next.language || 'en')}
           onPress={() => {
             try {
@@ -268,8 +268,8 @@ const SettingsScreen: React.FC = () => {
 
         <SettingsOption
           icon="file-download"
-          title={t('SETTINGS_EXPORT') || 'Export Data'}
-          subtitle="Download your transactions"
+          title={t('SETTINGS_EXPORT')}
+          subtitle={t('SETTINGS_DOWNLOAD_YOUR_TRANSACTIONS')}
           onPress={() => {
             try {
               if (navigation && navigation.navigate) {
@@ -283,8 +283,8 @@ const SettingsScreen: React.FC = () => {
 
         <SettingsOption
           icon="cloud-upload"
-          title={STRINGS.BACKUP}
-          subtitle={t('SETTINGS_UPLOAD_TO_GOOGLE_DRIVE') || 'Backup to Google Drive'}
+          title={t('COMMON_BACKUP')}
+          subtitle={t('SETTINGS_UPLOAD_TO_GOOGLE_DRIVE')}
           onPress={() => {
             try {
               if (navigation && navigation.navigate) {
@@ -298,8 +298,8 @@ const SettingsScreen: React.FC = () => {
 
         <SettingsOption
           icon="share"
-          title={t('SETTINGS_SHARE_APP') || STRINGS.SHARE_APP}
-          subtitle={t('SETTINGS_SHARE_APP_SUBTITLE') || STRINGS.SHARE_APP_SUBTITLE}
+          title={t('SETTINGS_SHARE_APP')}
+          subtitle={t('SETTINGS_SHARE_APP_SUBTITLE')}
           onPress={handleShareApp}
           showChevron={false}
         />
@@ -309,8 +309,8 @@ const SettingsScreen: React.FC = () => {
       <View style={[globalStyles.section, { marginTop: SPACING.lg }]}>
         <SettingsOption
           icon="logout"
-          title={t('SETTINGS_LOGOUT') || STRINGS.LOGOUT}
-          subtitle="Sign out of your account"
+          title={t('SETTINGS_LOGOUT')}
+          subtitle={t('SETTINGS_SIGN_OUT_OF_ACCOUNT')}
           onPress={handleLogout}
           showChevron={false}
         />

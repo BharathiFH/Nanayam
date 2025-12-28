@@ -31,9 +31,9 @@ const TransactionDetailScreen: React.FC = () => {
   if (!transaction) {
     return (
       <View style={[globalStyles.container, globalStyles.centerContainer]}>
-        <Text style={globalStyles.errorText}>Transaction not found</Text>
+        <Text style={globalStyles.errorText}>{t('MESSAGES_TRANSACTION_NOT_FOUND')}</Text>
         <Button
-          title="Go Back"
+          title={t('MESSAGES_GO_BACK')}
           onPress={() => navigation.goBack()}
           style={{ marginTop: SPACING.md }}
         />
@@ -43,10 +43,10 @@ const TransactionDetailScreen: React.FC = () => {
 
   const safeCategory = transaction?.category && typeof transaction.category === 'string' 
     ? transaction.category 
-    : STRINGS.UNCATEGORIZED;
+    : t('MESSAGES_UNCATEGORIZED');
   const safeNote = transaction?.note && typeof transaction.note === 'string' 
     ? transaction.note 
-    : 'No note';
+    : t('MESSAGES_NO_NOTE');
   const safeAmount = typeof transaction?.amount === 'number' && !isNaN(transaction.amount) 
     ? transaction.amount 
     : 0;
@@ -69,15 +69,15 @@ const TransactionDetailScreen: React.FC = () => {
 
     try {
       Alert.alert(
-        t('TRANSACTIONS_DELETE') || STRINGS.DELETE,
-        t('TRANSACTIONS_DELETE_CONFIRMATION') || 'Are you sure you want to delete this transaction?',
+        t('TRANSACTIONS_DELETE'),
+        t('TRANSACTIONS_DELETE_CONFIRMATION'),
         [
           {
-            text: STRINGS.CANCEL,
+            text: t('COMMON_CANCEL'),
             style: 'cancel',
           },
           {
-            text: STRINGS.OK,
+            text: t('COMMON_OK'),
             style: 'destructive',
             onPress: async () => {
               try {
@@ -152,7 +152,7 @@ const TransactionDetailScreen: React.FC = () => {
               <View style={globalStyles.transactionDateRow}>
                 <Icon name="calendar-today" size={14} color="#999" />
                 <Text style={[globalStyles.date, { fontSize: 14 }]}>
-                  {transaction?.date ? formatDate(transaction.date) : STRINGS.INVALID_DATE}
+                  {transaction?.date ? formatDate(transaction.date) : t('MESSAGES_INVALID_DATE')}
                 </Text>
               </View>
             </View>
@@ -210,7 +210,7 @@ const TransactionDetailScreen: React.FC = () => {
             <Text style={globalStyles.detailLabel}>Date</Text>
           </View>
           <Text style={globalStyles.detailValue}>
-            {transaction?.date ? formatDate(transaction.date) : STRINGS.INVALID_DATE}
+            {transaction?.date ? formatDate(transaction.date) : t('MESSAGES_INVALID_DATE')}
           </Text>
         </View>
 
@@ -230,12 +230,12 @@ const TransactionDetailScreen: React.FC = () => {
       {/* Action Buttons */}
       <View style={{ gap: SPACING.md, marginTop: SPACING.md }}>
         <Button
-          title={t('TRANSACTIONS_EDIT_TRANSACTION') || STRINGS.EDIT}
+          title={t('TRANSACTIONS_EDIT_TRANSACTION')}
           onPress={handleEdit}
           style={globalStyles.buttonMarginTop}
         />
         <Button
-          title={t('TRANSACTIONS_DELETE') || STRINGS.DELETE}
+          title={t('TRANSACTIONS_DELETE')}
           onPress={handleDelete}
           variant="danger"
         />

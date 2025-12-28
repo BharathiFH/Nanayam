@@ -18,7 +18,7 @@ const AccountScreen: React.FC = () => {
 
   return (
     <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
-      <Text style={globalStyles.title}>{STRINGS.FINANCIAL_SUMMARY}</Text>
+      <Text style={globalStyles.title}>{t('COMMON_FINANCIAL_SUMMARY')}</Text>
 
       <Card style={[globalStyles.card, globalStyles.cardPadding] as any}>
         <Text style={globalStyles.labelMedium}>{t('DASHBOARD_INCOME')}</Text>

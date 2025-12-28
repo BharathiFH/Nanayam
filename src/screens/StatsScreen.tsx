@@ -558,7 +558,7 @@ const StatsScreen: React.FC = () => {
             }}
           >
             <Text style={[globalStyles.filterText, filterType === 'monthly' && globalStyles.filterTextActive]}>
-              {STRINGS.MONTHLY}
+              {t('COMMON_MONTHLY')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -572,7 +572,7 @@ const StatsScreen: React.FC = () => {
             }}
           >
             <Text style={[globalStyles.filterText, filterType === 'yearly' && globalStyles.filterTextActive]}>
-              {STRINGS.YEARLY}
+              {t('COMMON_YEARLY')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -586,7 +586,7 @@ const StatsScreen: React.FC = () => {
             }}
           >
             <Text style={[globalStyles.filterText, filterType === 'custom' && globalStyles.filterTextActive]}>
-              {STRINGS.CUSTOM}
+              {t('COMMON_CUSTOM')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -762,19 +762,19 @@ const StatsScreen: React.FC = () => {
         <Card style={globalStyles.summaryStatsCard}>
           <View style={globalStyles.summaryStatsRow}>
             <View style={globalStyles.summaryStatItem}>
-              <Text style={globalStyles.summaryStatLabel}>{STRINGS.INCOME}</Text>
+              <Text style={globalStyles.summaryStatLabel}>{t('DASHBOARD_INCOME')}</Text>
               <Text style={[globalStyles.summaryStatValue, globalStyles.incomeAmount]}>
                 {formatCurrency(filteredStats.income)}
               </Text>
             </View>
             <View style={globalStyles.summaryStatItem}>
-              <Text style={globalStyles.summaryStatLabel}>{STRINGS.EXPENSE}</Text>
+              <Text style={globalStyles.summaryStatLabel}>{t('DASHBOARD_EXPENSE')}</Text>
               <Text style={[globalStyles.summaryStatValue, globalStyles.expenseAmount]}>
                 {formatCurrency(filteredStats.expense)}
               </Text>
             </View>
             <View style={globalStyles.summaryStatItem}>
-              <Text style={globalStyles.summaryStatLabel}>{STRINGS.BALANCE}</Text>
+              <Text style={globalStyles.summaryStatLabel}>{t('DASHBOARD_BALANCE')}</Text>
               <Text
                 style={[
                   globalStyles.summaryStatValue,
@@ -790,7 +790,7 @@ const StatsScreen: React.FC = () => {
         {/* Pie Chart - Expenses by Category */}
         {categoryData.expensePieData && categoryData.expensePieData.length > 0 && (
           <Card style={globalStyles.chartCard}>
-            <Text style={globalStyles.chartTitle}>{STRINGS.EXPENSES_BY_CATEGORY}</Text>
+            <Text style={globalStyles.chartTitle}>{t('CHART_EXPENSES_BY_CATEGORY')}</Text>
             <PieChart
               data={categoryData.expensePieData}
               width={screenWidth - SPACING.md * 4}
@@ -807,7 +807,7 @@ const StatsScreen: React.FC = () => {
         {/* Pie Chart - Income by Category */}
         {categoryData.incomePieData && categoryData.incomePieData.length > 0 && (
           <Card style={globalStyles.chartCard}>
-            <Text style={globalStyles.chartTitle}>{STRINGS.INCOME_BY_CATEGORY}</Text>
+            <Text style={globalStyles.chartTitle}>{t('CHART_INCOME_BY_CATEGORY')}</Text>
             <PieChart
               data={categoryData.incomePieData}
               width={screenWidth - SPACING.md * 4}
@@ -824,7 +824,7 @@ const StatsScreen: React.FC = () => {
         {/* Bar Chart - Total by Category */}
         {categoryData.topCategories.length > 0 && combinedBarData?.labels && combinedBarData?.datasets && (
           <Card style={globalStyles.chartCard}>
-            <Text style={globalStyles.chartTitle}>{STRINGS.TOTAL_AMOUNT_BY_CATEGORY}</Text>
+            <Text style={globalStyles.chartTitle}>{t('CHART_TOTAL_AMOUNT_BY_CATEGORY')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <BarChart
                 data={combinedBarData}
@@ -848,7 +848,7 @@ const StatsScreen: React.FC = () => {
         {/* Bar Chart - Income by Category */}
         {categoryData.topCategories.some((cat) => cat.income > 0) && incomeBarData?.labels && incomeBarData?.datasets && (
           <Card style={globalStyles.chartCard}>
-            <Text style={globalStyles.chartTitle}>{STRINGS.INCOME_BY_CATEGORY}</Text>
+            <Text style={globalStyles.chartTitle}>{t('CHART_INCOME_BY_CATEGORY')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <BarChart
                 data={incomeBarData}
@@ -872,7 +872,7 @@ const StatsScreen: React.FC = () => {
         {/* Bar Chart - Expense by Category */}
         {categoryData.topCategories.some((cat) => cat.expense > 0) && expenseBarData?.labels && expenseBarData?.datasets && (
           <Card style={globalStyles.chartCard}>
-            <Text style={globalStyles.chartTitle}>{STRINGS.EXPENSE_BY_CATEGORY}</Text>
+            <Text style={globalStyles.chartTitle}>{t('CHART_EXPENSE_BY_CATEGORY')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <BarChart
                 data={expenseBarData}
@@ -894,11 +894,11 @@ const StatsScreen: React.FC = () => {
         )}
 
         <Card style={globalStyles.card}>
-          <Text style={globalStyles.sectionTitle}>{STRINGS.RECENT_TRANSACTIONS}</Text>
+          <Text style={globalStyles.sectionTitle}>{t('CHART_RECENT_TRANSACTIONS')}</Text>
           {filteredTransactions.slice(0, 5).map((tx, index) => {
             try {
               const safeId = tx?.id && typeof tx.id === 'string' ? tx.id : `tx-${index}`;
-              const safeCategory = tx?.category && typeof tx.category === 'string' ? tx.category : STRINGS.UNCATEGORIZED;
+              const safeCategory = tx?.category && typeof tx.category === 'string' ? tx.category : t('MESSAGES_UNCATEGORIZED');
               const safeAmount = typeof tx?.amount === 'number' && !isNaN(tx.amount) ? tx.amount : 0;
               const safeType = tx?.type === 'income' || tx?.type === 'expense' ? tx.type : 'expense';
 
@@ -907,7 +907,7 @@ const StatsScreen: React.FC = () => {
                   <View style={globalStyles.transactionInfo}>
                     <Text style={globalStyles.transactionCategory}>{safeCategory}</Text>
                     <Text style={globalStyles.transactionDate}>
-                      {tx?.date ? formatDate(tx.date) : STRINGS.INVALID_DATE}
+                      {tx?.date ? formatDate(tx.date) : t('MESSAGES_INVALID_DATE')}
                     </Text>
                   </View>
                   <Text
@@ -927,7 +927,7 @@ const StatsScreen: React.FC = () => {
             }
           })}
           {filteredTransactions.length === 0 && (
-            <Text style={globalStyles.emptyTextMedium}>{STRINGS.NO_TRANSACTIONS_IN_PERIOD}</Text>
+            <Text style={globalStyles.emptyTextMedium}>{t('MESSAGES_NO_TRANSACTIONS_IN_PERIOD')}</Text>
           )}
         </Card>
       </View>
@@ -938,10 +938,10 @@ const StatsScreen: React.FC = () => {
     return (
       <View style={globalStyles.summaryContainer}>
         <Card style={globalStyles.summaryCard}>
-          <Text style={globalStyles.summaryTitle}>{STRINGS.TOTAL_EXPENSES}</Text>
+          <Text style={globalStyles.summaryTitle}>{t('CHART_TOTAL_EXPENSES')}</Text>
           <Text style={globalStyles.summaryAmount}>{formatCurrency(totalExpense)}</Text>
           <Text style={globalStyles.summarySubtext}>
-            {STRINGS.ACCUMULATED_UNTIL} {formatDate(new Date())}
+            {t('CHART_ACCUMULATED_UNTIL')} {formatDate(new Date())}
           </Text>
         </Card>
       </View>
@@ -962,7 +962,7 @@ const StatsScreen: React.FC = () => {
           }}
         >
           <Text style={[globalStyles.viewButtonText, activeView === 'charts' && globalStyles.viewButtonTextActive]}>
-            {STRINGS.CHARTS_VIEW}
+            {t('CHART_CHARTS_VIEW')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -976,7 +976,7 @@ const StatsScreen: React.FC = () => {
           }}
         >
           <Text style={[globalStyles.viewButtonText, activeView === 'summary' && globalStyles.viewButtonTextActive]}>
-            {STRINGS.SUMMARY_VIEW}
+            {t('CHART_SUMMARY_VIEW')}
           </Text>
         </TouchableOpacity>
       </View>

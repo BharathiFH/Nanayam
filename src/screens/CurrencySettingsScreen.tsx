@@ -20,14 +20,14 @@ const CurrencySettingsScreen: React.FC = () => {
       const currencyName = CURRENCIES[currencyCode].name;
       const currencySymbol = CURRENCIES[currencyCode].symbol;
       try {
-        Alert.alert(STRINGS.CURRENCY_CHANGED, STRINGS.CURRENCY_CHANGED_MESSAGE(currencyName, currencySymbol));
+        Alert.alert(t('ALERTS_CURRENCY_CHANGED'), t('ALERTS_CURRENCY_CHANGED_MESSAGE').replace('{{currencyName}}', currencyName).replace('{{symbol}}', currencySymbol));
       } catch (alertError) {
         console.log('Error showing currency change alert:', alertError);
       }
     } catch (error) {
       console.log('Error changing currency:', error);
       try {
-        Alert.alert(STRINGS.SIGN_IN_ERROR, STRINGS.FAILED_TO_CHANGE_CURRENCY);
+        Alert.alert(t('ALERTS_SIGN_IN_ERROR'), t('ALERTS_FAILED_TO_CHANGE_CURRENCY'));
       } catch (alertError) {
         console.log('Error showing currency error alert:', alertError);
       }
@@ -37,16 +37,16 @@ const CurrencySettingsScreen: React.FC = () => {
   return (
     <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
       <Text style={[globalStyles.title, { marginBottom: SPACING.md }]}>
-        {STRINGS.CURRENCY}
+        {t('COMMON_CURRENCY')}
       </Text>
       <Text style={[globalStyles.textSmall, { marginBottom: SPACING.lg }]}>
-        Select your preferred currency. All amounts will be displayed in this currency.
+        {t('CURRENCY_SELECT_DESCRIPTION')}
       </Text>
 
       {Object.entries(CURRENCIES).map(([code, curr]) => (
         <Button
           key={code}
-          title={`${curr.symbol} ${curr.name} (${curr.code})${currency.code === code ? ' ✓' : ''}`}
+          title={`${curr.symbol} ${curr.name} (${curr.code})${currency.code === code ? t('CURRENCY_CHECKMARK') : ''}`}
           onPress={() => changeCurrency(code as keyof typeof CURRENCIES)}
           variant={currency.code === code ? 'primary' : 'outline'}
           style={globalStyles.buttonMargin}

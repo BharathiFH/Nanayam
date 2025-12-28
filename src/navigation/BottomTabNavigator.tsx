@@ -36,18 +36,18 @@ const TransactionsStack = () => {
       <Stack.Screen
         name="TransactionsList"
         component={TransactionsListScreen}
-        options={{ headerShown: true, title: STRINGS.TRANSACTIONS }}
+        options={{ headerShown: true, title: t('TRANSACTIONS_TITLE') }}
       />
       <Stack.Screen
         name="TransactionDetail"
         component={TransactionDetailScreen}
-        options={{ headerShown: true, title: 'Transaction Details' }}
+        options={{ headerShown: true, title: t('TRANSACTIONS_TITLE') }}
       />
       <Stack.Screen
         name="AddEditTransaction"
         component={AddEditTransactionScreen}
         options={({ route }) => ({
-          title: route.params?.transaction ? STRINGS.EDIT_TRANSACTION : STRINGS.ADD_TRANSACTION,
+          title: route.params?.transaction ? t('TRANSACTIONS_EDIT_TRANSACTION') : t('TRANSACTIONS_ADD_TRANSACTION'),
         })}
       />
     </Stack.Navigator>
@@ -56,6 +56,7 @@ const TransactionsStack = () => {
 
 // Settings Stack (includes Settings and sub-settings screens)
 const SettingsStack = () => {
+  const { t } = useTranslation();
   return (
     <Stack.Navigator>
       <Stack.Screen
@@ -63,33 +64,33 @@ const SettingsStack = () => {
         component={SettingsScreen}
         options={({ route }) => ({ 
           headerShown: true, 
-          title: STRINGS.SETTINGS 
+          title: t('SETTINGS_TITLE') 
         })}
       />
       <Stack.Screen
         name="CategorySettings"
         component={CategorySettingsScreen}
-        options={{ headerShown: true, title: 'Categories' }}
+        options={{ headerShown: true, title: t('CATEGORIES_TITLE') }}
       />
       <Stack.Screen
         name="CurrencySettings"
         component={CurrencySettingsScreen}
-        options={{ headerShown: true, title: STRINGS.CURRENCY }}
+        options={{ headerShown: true, title: t('COMMON_CURRENCY') }}
       />
       <Stack.Screen
         name="LanguageSettings"
         component={LanguageSettingsScreen}
-        options={{ headerShown: true, title: 'Language' }}
+        options={{ headerShown: true, title: t('SETTINGS_LANGUAGE') }}
       />
       <Stack.Screen
         name="ExportData"
         component={ExportDataScreen}
-        options={{ headerShown: true, title: 'Export Data' }}
+        options={{ headerShown: true, title: t('SETTINGS_EXPORT') }}
       />
       <Stack.Screen
         name="Backup"
         component={BackupScreen}
-        options={{ headerShown: true, title: STRINGS.BACKUP }}
+        options={{ headerShown: true, title: t('COMMON_BACKUP') }}
       />
     </Stack.Navigator>
   );
@@ -134,24 +135,24 @@ export const BottomTabNavigator: React.FC = () => {
         name="Stats"
         component={StatsScreen}
         options={{
-          tabBarLabel: STRINGS.STATS,
+          tabBarLabel: t('COMMON_STATS'),
           tabBarIcon: ({ color, size }) => (
             <Icon name="bar-chart" size={size} color={color} />
           ),
           headerShown: true,
-          title: STRINGS.STATS,
+          title: t('COMMON_STATS'),
         }}
       />
       <Tab.Screen
         name="Account"
         component={AccountScreen}
         options={{
-          tabBarLabel: STRINGS.ACCOUNT,
+          tabBarLabel: t('COMMON_ACCOUNT'),
           tabBarIcon: ({ color, size }) => (
             <Icon name="account-balance-wallet" size={size} color={color} />
           ),
           headerShown: true,
-          title: STRINGS.ACCOUNT,
+          title: t('COMMON_ACCOUNT'),
         }}
       />
       <Tab.Screen

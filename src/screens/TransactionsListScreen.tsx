@@ -31,7 +31,7 @@ const TransactionsListScreen: React.FC = () => {
     try {
       const safeCategory = item?.category && typeof item.category === 'string' 
         ? item.category 
-        : STRINGS.UNCATEGORIZED;
+        : t('MESSAGES_UNCATEGORIZED');
       const safeNote = item?.note && typeof item.note === 'string' 
         ? item.note 
         : '';
@@ -92,7 +92,7 @@ const TransactionsListScreen: React.FC = () => {
                   <View style={globalStyles.transactionDateRow}>
                     <Icon name="calendar-today" size={12} color="#999" />
                     <Text style={globalStyles.date}>
-                      {item?.date ? formatDate(item.date) : STRINGS.INVALID_DATE}
+                      {item?.date ? formatDate(item.date) : t('MESSAGES_INVALID_DATE')}
                     </Text>
                   </View>
                 </View>
@@ -127,7 +127,7 @@ const TransactionsListScreen: React.FC = () => {
   if (error) {
     return (
       <View style={globalStyles.centerContainer}>
-        <Text style={globalStyles.errorText}>{STRINGS.ERROR_LOADING_TRANSACTIONS}</Text>
+        <Text style={globalStyles.errorText}>{t('MESSAGES_ERROR_LOADING_TRANSACTIONS')}</Text>
       </View>
     );
   }
@@ -139,12 +139,12 @@ const TransactionsListScreen: React.FC = () => {
           <View style={globalStyles.emptyStateIconContainer}>
             <Icon name="receipt-long" size={64} color="#CCCCCC" />
           </View>
-          <Text style={globalStyles.emptyStateTitle}>No Transactions Yet</Text>
+          <Text style={globalStyles.emptyStateTitle}>{t('MESSAGES_NO_TRANSACTIONS_YET_TITLE')}</Text>
           <Text style={globalStyles.emptyStateSubtitle}>
-            Start tracking your income and expenses by adding your first transaction
+            {t('MESSAGES_START_TRACKING_MESSAGE')}
           </Text>
           <Button
-            title={t('TRANSACTIONS_ADD_TRANSACTION') || 'Add Transaction'}
+            title={t('TRANSACTIONS_ADD_TRANSACTION')}
             onPress={() => {
               try {
                 if (navigation && navigation.navigate) {

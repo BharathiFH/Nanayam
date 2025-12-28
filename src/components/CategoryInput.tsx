@@ -12,7 +12,8 @@ import {
   StyleSheet,
   ViewStyle,
 } from 'react-native';
-import { COLORS, SPACING, BORDER_RADIUS, FONT_SIZES, STRINGS } from '../constants';
+import { COLORS, SPACING, BORDER_RADIUS, FONT_SIZES } from '../constants';
+import { useTranslation } from 'react-i18next';
 import { useCategories } from '../hooks/useCategories';
 import { useUserCategories } from '../hooks/useUserCategories';
 import { getCategoryEmoji } from '../utils/categoryEmoji';
@@ -34,6 +35,7 @@ export const CategoryInput: React.FC<CategoryInputProps> = ({
   error,
   containerStyle,
 }) => {
+  const { t } = useTranslation();
   const { categories } = useCategories();
   const { categories: userCategories } = useUserCategories();
   const [isFocused, setIsFocused] = useState(false);
@@ -144,7 +146,7 @@ export const CategoryInput: React.FC<CategoryInputProps> = ({
        value.trim() !== '' && 
        !categories.some((cat) => cat.toLowerCase() === value.toLowerCase().trim()) && (
         <Text style={styles.hintText}>
-          {STRINGS.CREATING_NEW_CATEGORY} "{value.trim()}"
+          {t('COMMON_CREATING_NEW_CATEGORY')} "{value.trim()}"
         </Text>
       )}
     </View>

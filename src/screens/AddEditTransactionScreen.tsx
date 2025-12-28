@@ -79,7 +79,7 @@ const AddEditTransactionScreen: React.FC = () => {
       
       if (!validation.isValid) {
         try {
-          Alert.alert(STRINGS.VALIDATION_ERROR, validation.errors.join('\n'));
+          Alert.alert(t('ALERTS_VALIDATION_ERROR'), validation.errors.join('\n'));
         } catch (alertError) {
           console.log('Error showing validation alert:', alertError);
         }
@@ -91,19 +91,19 @@ const AddEditTransactionScreen: React.FC = () => {
       // Safely parse amount
       const parsedAmount = parseFloat(String(amount).trim());
       if (isNaN(parsedAmount) || parsedAmount <= 0 || !isFinite(parsedAmount)) {
-        throw new Error(STRINGS.INVALID_AMOUNT);
+        throw new Error(t('ALERTS_INVALID_AMOUNT'));
       }
 
       // Validate and sanitize category
       const sanitizedCategory = String(category || '').trim();
       if (sanitizedCategory === '' || sanitizedCategory.length > 100) {
-        throw new Error(STRINGS.INVALID_CATEGORY);
+        throw new Error(t('ALERTS_INVALID_CATEGORY'));
       }
 
       // Validate and sanitize note
       const sanitizedNote = String(note || '').trim();
       if (sanitizedNote.length > 500) {
-        throw new Error(STRINGS.NOTE_TOO_LONG);
+        throw new Error(t('ALERTS_NOTE_TOO_LONG'));
       }
 
       // Convert selected date to ISO string for Firestore (rules require string format)
@@ -261,7 +261,7 @@ const AddEditTransactionScreen: React.FC = () => {
         activeOpacity={0.7}
       >
         <Text style={[globalStyles.textSmall, { color: COLORS.primary, marginRight: SPACING.xs }]}>
-          {showMoreOptions ? STRINGS.HIDE_OPTIONS : STRINGS.MORE_OPTIONS}
+          {showMoreOptions ? t('TRANSACTIONS_HIDE_OPTIONS') : t('TRANSACTIONS_MORE_OPTIONS')}
         </Text>
         <Icon
           name={showMoreOptions ? 'expand-less' : 'expand-more'}
@@ -274,7 +274,7 @@ const AddEditTransactionScreen: React.FC = () => {
       {showMoreOptions && (
         <View style={{ marginBottom: SPACING.md }}>
           <Text style={[globalStyles.label, { marginBottom: SPACING.xs }]}>
-            {t('TRANSACTIONS_DATE') || 'Date'}
+            {t('TRANSACTIONS_DATE')}
           </Text>
           <TouchableOpacity
             style={{

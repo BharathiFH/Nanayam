@@ -29,22 +29,22 @@ const LoginScreen: React.FC = () => {
     } catch (error: unknown) {
       console.log('Sign in error:', error);
       const errorCode = (error as any)?.code;
-      let errorMessage = STRINGS.FAILED_TO_SIGN_IN;
+      let errorMessage = t('ALERTS_FAILED_TO_SIGN_IN');
 
       if (errorCode === 'SIGN_IN_CANCELLED') {
         return;
       } else if (errorCode === 'SIGN_IN_REQUIRED') {
-        errorMessage = STRINGS.GOOGLE_SIGNIN_REQUIRED;
+        errorMessage = t('ALERTS_GOOGLE_SIGNIN_REQUIRED');
       } else if (errorCode === 'DEVELOPER_ERROR') {
-        errorMessage = STRINGS.GOOGLE_SIGNIN_CONFIG_ERROR;
+        errorMessage = t('ALERTS_GOOGLE_SIGNIN_CONFIG_ERROR');
       } else if (errorCode === 'NETWORK_ERROR') {
-        errorMessage = STRINGS.NETWORK_ERROR;
+        errorMessage = t('ALERTS_NETWORK_ERROR');
       } else if (error instanceof Error) {
         errorMessage = error.message || errorMessage;
       }
 
       try {
-        Alert.alert(STRINGS.SIGN_IN_ERROR, errorMessage);
+        Alert.alert(t('ALERTS_SIGN_IN_ERROR'), errorMessage);
       } catch (alertError) {
         console.log('Error showing alert:', alertError);
       }

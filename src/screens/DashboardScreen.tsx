@@ -58,7 +58,7 @@ const DashboardScreen: React.FC = () => {
 
       <View style={globalStyles.actionsContainer}>
         <Button
-          title={t('TRANSACTIONS_ADD_TRANSACTION') || 'Add Transaction'}
+          title={t('TRANSACTIONS_ADD_TRANSACTION')}
           onPress={() => {
             try {
               if (navigation && navigation.navigate) {
@@ -71,7 +71,7 @@ const DashboardScreen: React.FC = () => {
           style={globalStyles.button}
         />
         <Button
-          title={t('TRANSACTIONS_TITLE') || 'Transactions'}
+          title={t('TRANSACTIONS_TITLE')}
           onPress={() => {
             try {
               if (navigation && navigation.navigate) {
@@ -85,7 +85,7 @@ const DashboardScreen: React.FC = () => {
           style={globalStyles.button}
         />
         <Button
-          title={t('SETTINGS_TITLE') || 'Settings'}
+          title={t('SETTINGS_TITLE')}
           onPress={() => {
             try {
               if (navigation && navigation.navigate) {
@@ -101,7 +101,7 @@ const DashboardScreen: React.FC = () => {
       </View>
 
       <Text style={globalStyles.transactionCount}>
-        {transactionCount} {transactionCount === 1 ? STRINGS.TRANSACTION : STRINGS.TRANSACTIONS}
+        {transactionCount} {transactionCount === 1 ? t('TRANSACTION') : t('TRANSACTIONS')}
       </Text>
     </ScrollView>
   );

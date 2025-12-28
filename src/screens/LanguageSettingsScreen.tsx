@@ -21,9 +21,9 @@ const LanguageSettingsScreen: React.FC = () => {
       }
 
       i18next.changeLanguage(lng);
-      const languageName = lng === 'en' ? STRINGS.LANGUAGE_ENGLISH : lng === 'ta' ? STRINGS.LANGUAGE_TAMIL : lng === 'hi' ? STRINGS.LANGUAGE_HINDI : lng;
+      const languageName = lng === 'en' ? t('LANGUAGES_ENGLISH') : lng === 'ta' ? t('LANGUAGES_TAMIL') : lng === 'hi' ? t('LANGUAGES_HINDI') : lng;
       try {
-        Alert.alert(STRINGS.LANGUAGE_CHANGED, STRINGS.LANGUAGE_CHANGED_MESSAGE(languageName));
+        Alert.alert(t('ALERTS_LANGUAGE_CHANGED'), t('ALERTS_LANGUAGE_CHANGED_MESSAGE').replace('{{languageName}}', languageName));
       } catch (alertError) {
         console.log('Error showing language change alert:', alertError);
       }
@@ -34,32 +34,32 @@ const LanguageSettingsScreen: React.FC = () => {
 
   const currentLanguage = i18next.language || 'en';
   const getLanguageName = (code: string) => {
-    return code === 'en' ? STRINGS.LANGUAGE_ENGLISH : code === 'ta' ? STRINGS.LANGUAGE_TAMIL : code === 'hi' ? STRINGS.LANGUAGE_HINDI : code;
+    return code === 'en' ? t('LANGUAGES_ENGLISH') : code === 'ta' ? t('LANGUAGES_TAMIL') : code === 'hi' ? t('LANGUAGES_HINDI') : code;
   };
 
   return (
     <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
       <Text style={[globalStyles.title, { marginBottom: SPACING.md }]}>
-        {t('SETTINGS_LANGUAGE') || 'Language'}
+        {t('SETTINGS_LANGUAGE')}
       </Text>
       <Text style={[globalStyles.textSmall, { marginBottom: SPACING.lg }]}>
-        Select your preferred language for the app interface.
+        {t('LANGUAGES_SELECT_PREFERRED_LANGUAGE')}
       </Text>
 
       <Button
-        title={`${STRINGS.LANGUAGE_ENGLISH}${currentLanguage === SUPPORTED_LANGUAGES.EN ? ' ✓' : ''}`}
+        title={`${t('LANGUAGES_ENGLISH')}${currentLanguage === SUPPORTED_LANGUAGES.EN ? t('LANGUAGES_CHECKMARK') : ''}`}
         onPress={() => changeLanguage(SUPPORTED_LANGUAGES.EN)}
         variant={currentLanguage === SUPPORTED_LANGUAGES.EN ? 'primary' : 'outline'}
         style={globalStyles.buttonMargin}
       />
       <Button
-        title={`${STRINGS.LANGUAGE_TAMIL}${currentLanguage === SUPPORTED_LANGUAGES.TA ? ' ✓' : ''}`}
+        title={`${t('LANGUAGES_TAMIL')}${currentLanguage === SUPPORTED_LANGUAGES.TA ? t('LANGUAGES_CHECKMARK') : ''}`}
         onPress={() => changeLanguage(SUPPORTED_LANGUAGES.TA)}
         variant={currentLanguage === SUPPORTED_LANGUAGES.TA ? 'primary' : 'outline'}
         style={globalStyles.buttonMargin}
       />
       <Button
-        title={`${STRINGS.LANGUAGE_HINDI}${currentLanguage === SUPPORTED_LANGUAGES.HI ? ' ✓' : ''}`}
+        title={`${t('LANGUAGES_HINDI')}${currentLanguage === SUPPORTED_LANGUAGES.HI ? t('LANGUAGES_CHECKMARK') : ''}`}
         onPress={() => changeLanguage(SUPPORTED_LANGUAGES.HI)}
         variant={currentLanguage === SUPPORTED_LANGUAGES.HI ? 'primary' : 'outline'}
         style={globalStyles.buttonMargin}
