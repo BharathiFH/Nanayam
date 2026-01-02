@@ -55,12 +55,16 @@ export const useTransactions = () => {
           },
           (err: any) => {
             try {
-              if (
-                err?.code === 'firestore/failed-precondition' &&
-                err?.message?.includes('index') &&
-                !hasIndexError
-              ) {
+              // Check for index error - Firebase Web SDK uses 'failed-precondition' code
+              const isIndexError = 
+                (err?.code === 'failed-precondition' || err?.code === 'firestore/failed-precondition') &&
+                (err?.message?.includes('index') || err?.message?.includes('requires an index')) &&
+                !hasIndexError;
+              
+              if (isIndexError) {
                 hasIndexError = true;
+                console.log('⚠️ Firestore index required. Using fallback query (will sort in memory).');
+                console.log('📝 To create the index, visit:', err?.message?.match(/https:\/\/[^\s]+/)?.[0] || 'Firebase Console → Firestore → Indexes');
                 tryQueryWithoutOrderBy();
               } else {
                 console.log('Firestore query error:', err);

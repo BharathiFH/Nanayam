@@ -1,1 +1,23 @@
 Client ID // 397343025271-fpbf24sufg377dcf4ceh0terachg0tjj.apps.googleusercontent.com
+
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyA_kyaCqprr0uG6z8ryBqMyy2AcEv3qpsk",
+  authDomain: "nanayam-a8f60.firebaseapp.com",
+  projectId: "nanayam-a8f60",
+  storageBucket: "nanayam-a8f60.firebasestorage.app",
+  messagingSenderId: "349843237756",
+  appId: "1:349843237756:web:a6a7e8473067122a2dd2f9",
+  measurementId: "G-KLE1NTEQL7"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);

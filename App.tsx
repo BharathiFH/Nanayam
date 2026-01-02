@@ -9,6 +9,7 @@ import SplashScreen from 'react-native-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { AppNavigator } from './src/navigation/AppNavigator';
+import { linking } from './src/navigation/links';
 import { useAuth } from './src/hooks/useAuth';
 import { LoadingSpinner } from './src/components';
 import { globalStyles } from './src/styles/globalStyles';
@@ -36,9 +37,20 @@ class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <View style={[globalStyles.centerContainer, { padding: 20, backgroundColor: '#fff' }]}>
-          <Text style={[globalStyles.errorText, { fontSize: 18, marginBottom: 10 }]}>{STRINGS.SOMETHING_WENT_WRONG}</Text>
-          <Text style={[globalStyles.textSmall, { textAlign: 'center' }]}>{this.state.error?.message}</Text>
+        <View
+          style={[
+            globalStyles.centerContainer,
+            { padding: 20, backgroundColor: '#fff' },
+          ]}
+        >
+          <Text
+            style={[globalStyles.errorText, { fontSize: 18, marginBottom: 10 }]}
+          >
+            {STRINGS.SOMETHING_WENT_WRONG}
+          </Text>
+          <Text style={[globalStyles.textSmall, { textAlign: 'center' }]}>
+            {this.state.error?.message}
+          </Text>
         </View>
       );
     }
@@ -60,7 +72,7 @@ function App() {
       .then(() => {
         setI18nReady(true);
       })
-      .catch((error) => {
+      .catch(error => {
         console.log('Error initializing i18n:', error);
         // Continue even if i18n init fails
         setI18nReady(true);
@@ -103,7 +115,18 @@ function App() {
       <SafeAreaProvider>
         <CurrencyProvider>
           <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-          <NavigationContainer>
+          <NavigationContainer
+            linking={linking}
+            onUnhandledAction={action => {
+              console.log('Unhandled navigation action:', {
+                type: action?.type,
+                payload: action?.payload,
+                source: action?.source,
+                target: action?.target,
+                fullAction: action,
+              });
+            }}
+          >
             <AppNavigator isAuthenticated={!!user} />
           </NavigationContainer>
         </CurrencyProvider>

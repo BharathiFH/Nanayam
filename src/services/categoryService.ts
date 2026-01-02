@@ -43,7 +43,9 @@ export const initializeDefaultCategories = async (): Promise<void> => {
     }
 
     const userId = auth.currentUser.uid;
-    const categoriesRef = firestore.collection(FIRESTORE_COLLECTIONS.CATEGORIES);
+    const categoriesRef = firestore.collection(
+      FIRESTORE_COLLECTIONS.CATEGORIES,
+    );
 
     // Check if user already has categories
     const existingCategories = await categoriesRef
@@ -56,9 +58,11 @@ export const initializeDefaultCategories = async (): Promise<void> => {
 
     // Create default categories
     const batch = firestore.batch();
-    const timestamp = FieldValue?.serverTimestamp ? FieldValue.serverTimestamp() : new Date().toISOString();
+    const timestamp = FieldValue?.serverTimestamp
+      ? FieldValue.serverTimestamp()
+      : new Date().toISOString();
 
-    DEFAULT_CATEGORIES.forEach((category) => {
+    DEFAULT_CATEGORIES.forEach(category => {
       const categoryRef = categoriesRef.doc();
       batch.set(categoryRef, {
         name: category.name,
@@ -73,7 +77,9 @@ export const initializeDefaultCategories = async (): Promise<void> => {
     await batch.commit();
   } catch (error) {
     console.log('Error initializing default categories:', error);
-    throw error instanceof Error ? error : new Error('Failed to initialize default categories');
+    throw error instanceof Error
+      ? error
+      : new Error('Failed to initialize default categories');
   }
 };
 
@@ -91,7 +97,7 @@ export const getUserCategories = async (): Promise<Category[]> => {
     }
 
     const userId = auth.currentUser.uid;
-    
+
     // Try to get categories with ordering, fallback to simple query if index doesn't exist
     let snapshot;
     try {
@@ -103,7 +109,25 @@ export const getUserCategories = async (): Promise<Category[]> => {
         .get();
     } catch (error: any) {
       // If index doesn't exist, use simple query and sort in memory
-      console.log('Index not found, using simple query:', error);
+      const isIndexError =
+        (error?.code === 'failed-precondition' ||
+          error?.code === 'firestore/failed-precondition') &&
+        (error?.message?.includes('index') ||
+          error?.message?.includes('requires an index'));
+
+      if (isIndexError) {
+        console.log(
+          '⚠️ Firestore index required for categories. Using fallback query (will sort in memory).',
+        );
+        console.log(
+          '📝 To create the index, visit:',
+          error?.message?.match(/https:\/\/[^\s]+/)?.[0] ||
+            'Firebase Console → Firestore → Indexes',
+        );
+      } else {
+        console.log('Category query error:', error);
+      }
+
       snapshot = await firestore
         .collection(FIRESTORE_COLLECTIONS.CATEGORIES)
         .where('userId', '==', userId)
@@ -118,16 +142,16 @@ export const getUserCategories = async (): Promise<Category[]> => {
         .collection(FIRESTORE_COLLECTIONS.CATEGORIES)
         .where('userId', '==', userId)
         .get();
-      
+
       if (retrySnapshot.empty) {
         return []; // Return empty if initialization failed
       }
-      
+
       const categories = retrySnapshot.docs.map((doc: any) => ({
         id: doc.id,
         ...doc.data(),
       })) as Category[];
-      
+
       // Sort in memory: default first, then by name
       return categories.sort((a, b) => {
         if (a.isDefault !== b.isDefault) {
@@ -151,14 +175,19 @@ export const getUserCategories = async (): Promise<Category[]> => {
     });
   } catch (error) {
     console.log('Error getting user categories:', error);
-    throw error instanceof Error ? error : new Error('Failed to get user categories');
+    throw error instanceof Error
+      ? error
+      : new Error('Failed to get user categories');
   }
 };
 
 /**
  * Create a new category
  */
-export const createCategory = async (name: string, emoji?: string): Promise<Category> => {
+export const createCategory = async (
+  name: string,
+  emoji?: string,
+): Promise<Category> => {
   try {
     if (!auth || !auth.currentUser || !auth.currentUser.uid) {
       throw new Error('User must be authenticated');
@@ -182,15 +211,20 @@ export const createCategory = async (name: string, emoji?: string): Promise<Cate
       .get();
 
     const categoryExists = existingCategories.docs.some(
-      (doc: any) => doc.data().name.toLowerCase() === categoryName.toLowerCase()
+      (doc: any) =>
+        doc.data().name.toLowerCase() === categoryName.toLowerCase(),
     );
 
     if (categoryExists) {
       throw new Error('Category with this name already exists');
     }
 
-    const timestamp = FieldValue?.serverTimestamp ? FieldValue.serverTimestamp() : new Date().toISOString();
-    const categoryRef = firestore.collection(FIRESTORE_COLLECTIONS.CATEGORIES).doc();
+    const timestamp = FieldValue?.serverTimestamp
+      ? FieldValue.serverTimestamp()
+      : new Date().toISOString();
+    const categoryRef = firestore
+      .collection(FIRESTORE_COLLECTIONS.CATEGORIES)
+      .doc();
 
     const categoryData: Omit<Category, 'id'> = {
       name: categoryName,
@@ -209,14 +243,20 @@ export const createCategory = async (name: string, emoji?: string): Promise<Cate
     };
   } catch (error) {
     console.log('Error creating category:', error);
-    throw error instanceof Error ? error : new Error('Failed to create category');
+    throw error instanceof Error
+      ? error
+      : new Error('Failed to create category');
   }
 };
 
 /**
  * Update category name and/or emoji
  */
-export const updateCategory = async (categoryId: string, newName: string, newEmoji?: string): Promise<void> => {
+export const updateCategory = async (
+  categoryId: string,
+  newName: string,
+  newEmoji?: string,
+): Promise<void> => {
   try {
     if (!auth || !auth.currentUser || !auth.currentUser.uid) {
       throw new Error('User must be authenticated');
@@ -226,7 +266,11 @@ export const updateCategory = async (categoryId: string, newName: string, newEmo
       throw new Error('Firestore is not available');
     }
 
-    if (!categoryId || typeof categoryId !== 'string' || categoryId.trim() === '') {
+    if (
+      !categoryId ||
+      typeof categoryId !== 'string' ||
+      categoryId.trim() === ''
+    ) {
       throw new Error('Invalid category ID');
     }
 
@@ -238,7 +282,9 @@ export const updateCategory = async (categoryId: string, newName: string, newEmo
     const categoryName = newName.trim();
 
     // Get the category to check ownership
-    const categoryRef = firestore.collection(FIRESTORE_COLLECTIONS.CATEGORIES).doc(categoryId);
+    const categoryRef = firestore
+      .collection(FIRESTORE_COLLECTIONS.CATEGORIES)
+      .doc(categoryId);
     const categoryDoc = await categoryRef.get();
 
     if (!categoryDoc.exists) {
@@ -257,7 +303,9 @@ export const updateCategory = async (categoryId: string, newName: string, newEmo
       .get();
 
     const categoryExists = existingCategories.docs.some(
-      (doc: any) => doc.id !== categoryId && doc.data().name.toLowerCase() === categoryName.toLowerCase()
+      (doc: any) =>
+        doc.id !== categoryId &&
+        doc.data().name.toLowerCase() === categoryName.toLowerCase(),
     );
 
     if (categoryExists) {
@@ -269,14 +317,19 @@ export const updateCategory = async (categoryId: string, newName: string, newEmo
     // Update category
     await categoryRef.update({
       name: categoryName,
-      updatedAt: FieldValue?.serverTimestamp ? FieldValue.serverTimestamp() : new Date().toISOString(),
+      updatedAt: FieldValue?.serverTimestamp
+        ? FieldValue.serverTimestamp()
+        : new Date().toISOString(),
     });
 
     // Update all transactions with the old category name
     if (oldName !== categoryName) {
       // Get all transactions with the old category
-      const transactionsRef = firestore.collection(FIRESTORE_COLLECTIONS.TRANSACTIONS);
-      const query = transactionsRef.where('userId', '==', userId)
+      const transactionsRef = firestore.collection(
+        FIRESTORE_COLLECTIONS.TRANSACTIONS,
+      );
+      const query = transactionsRef
+        .where('userId', '==', userId)
         .where('category', '==', oldName);
 
       const snapshot = await query.get();
@@ -287,7 +340,9 @@ export const updateCategory = async (categoryId: string, newName: string, newEmo
         snapshot.forEach((doc: any) => {
           batch.update(doc.ref, {
             category: categoryName,
-            updatedAt: FieldValue?.serverTimestamp ? FieldValue.serverTimestamp() : new Date().toISOString(),
+            updatedAt: FieldValue?.serverTimestamp
+              ? FieldValue.serverTimestamp()
+              : new Date().toISOString(),
           });
         });
         await batch.commit();
@@ -295,7 +350,9 @@ export const updateCategory = async (categoryId: string, newName: string, newEmo
     }
   } catch (error) {
     console.log('Error updating category:', error);
-    throw error instanceof Error ? error : new Error('Failed to update category');
+    throw error instanceof Error
+      ? error
+      : new Error('Failed to update category');
   }
 };
 
@@ -312,14 +369,20 @@ export const deleteCategory = async (categoryId: string): Promise<void> => {
       throw new Error('Firestore is not available');
     }
 
-    if (!categoryId || typeof categoryId !== 'string' || categoryId.trim() === '') {
+    if (
+      !categoryId ||
+      typeof categoryId !== 'string' ||
+      categoryId.trim() === ''
+    ) {
       throw new Error('Invalid category ID');
     }
 
     const userId = auth.currentUser.uid;
 
     // Get the category to check ownership and if it's default
-    const categoryRef = firestore.collection(FIRESTORE_COLLECTIONS.CATEGORIES).doc(categoryId);
+    const categoryRef = firestore
+      .collection(FIRESTORE_COLLECTIONS.CATEGORIES)
+      .doc(categoryId);
     const categoryDoc = await categoryRef.get();
 
     if (!categoryDoc.exists) {
@@ -336,7 +399,9 @@ export const deleteCategory = async (categoryId: string): Promise<void> => {
     }
 
     // Check if category is used in transactions
-    const transactionsRef = firestore.collection(FIRESTORE_COLLECTIONS.TRANSACTIONS);
+    const transactionsRef = firestore.collection(
+      FIRESTORE_COLLECTIONS.TRANSACTIONS,
+    );
     const transactionsWithCategory = await transactionsRef
       .where('userId', '==', userId)
       .where('category', '==', categoryData?.name || '')
@@ -350,7 +415,8 @@ export const deleteCategory = async (categoryId: string): Promise<void> => {
     await categoryRef.delete();
   } catch (error) {
     console.log('Error deleting category:', error);
-    throw error instanceof Error ? error : new Error('Failed to delete category');
+    throw error instanceof Error
+      ? error
+      : new Error('Failed to delete category');
   }
 };
-

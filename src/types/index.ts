@@ -30,7 +30,7 @@ export interface NavigationParams {
   TransactionsList: undefined;
   TransactionDetail: { transaction: Transaction };
   AddEditTransaction: { transaction?: Transaction } | undefined;
-  Settings: undefined;
+  SettingsHome: undefined;
   CategorySettings: undefined;
   CurrencySettings: undefined;
   LanguageSettings: undefined;

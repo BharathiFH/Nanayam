@@ -56,12 +56,27 @@ const getEnvVar = (key: string, defaultValue: string = ''): string => {
  * - Never commit actual credentials to Git
  */
 export const ENV = {
-  GOOGLE_WEB_CLIENT_ID: getEnvVar('GOOGLE_WEB_CLIENT_ID', ''),
-  FIREBASE_PROJECT_ID: getEnvVar('FIREBASE_PROJECT_ID', ''),
-  FIREBASE_API_KEY: getEnvVar('FIREBASE_API_KEY', ''),
-  FIREBASE_APP_ID: getEnvVar('FIREBASE_APP_ID', ''),
-  ANDROID_PACKAGE_NAME: getEnvVar('ANDROID_PACKAGE_NAME', 'com.nocturnall.nanayam'),
-  APK_DOWNLOAD_LINK: getEnvVar('APK_DOWNLOAD_LINK', ''),
+  GOOGLE_WEB_CLIENT_ID: getEnvVar(
+    'GOOGLE_WEB_CLIENT_ID',
+    '397343025271-fpbf24sufg377dcf4ceh0terachg0tjj.apps.googleusercontent.com',
+  ),
+  FIREBASE_PROJECT_ID: getEnvVar('FIREBASE_PROJECT_ID', 'nanayam-a8f60'),
+  FIREBASE_API_KEY: getEnvVar(
+    'FIREBASE_API_KEY',
+    'AIzaSyDovhuuzecmO6VEWg59Nc9O3RZurOQgy40',
+  ),
+  FIREBASE_APP_ID: getEnvVar(
+    'FIREBASE_APP_ID',
+    '1:349843237756:android:39159ed85ca2bef02dd2f9',
+  ),
+  ANDROID_PACKAGE_NAME: getEnvVar(
+    'ANDROID_PACKAGE_NAME',
+    'com.nocturnall.nanayam',
+  ),
+  APK_DOWNLOAD_LINK: getEnvVar(
+    'APK_DOWNLOAD_LINK',
+    'https://play.google.com/store/apps/details?id=com.nocturnall.nanayam',
+  ),
 } as const;
 
 /**

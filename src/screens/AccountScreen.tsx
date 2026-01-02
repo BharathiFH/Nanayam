@@ -16,7 +16,10 @@ const AccountScreen: React.FC = () => {
   const { totalIncome, totalExpense, balance } = useTransactionStats();
   const formatCurrency = useFormatCurrency();
 
-  return (
+  console.log('AccountScreen: Rendering', { totalIncome, totalExpense, balance });
+
+  try {
+    return (
     <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
       <Text style={globalStyles.title}>{t('COMMON_FINANCIAL_SUMMARY')}</Text>
 
@@ -46,7 +49,21 @@ const AccountScreen: React.FC = () => {
         </Text>
       </Card>
     </ScrollView>
-  );
+    );
+  } catch (error) {
+    console.error('AccountScreen Error:', error);
+    return (
+      <ScrollView style={globalStyles.container} contentContainerStyle={globalStyles.content}>
+        <Text style={globalStyles.title}>{t('COMMON_ACCOUNT')}</Text>
+        <Text style={globalStyles.errorText}>
+          {t('MESSAGES_SOMETHING_WENT_WRONG')}
+        </Text>
+        <Text style={globalStyles.textSmall}>
+          {error instanceof Error ? error.message : String(error)}
+        </Text>
+      </ScrollView>
+    );
+  }
 };
 
 export default AccountScreen;
